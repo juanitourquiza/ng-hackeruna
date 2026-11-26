@@ -23,6 +23,17 @@ export interface SidebarPost {
   match: 'on_this_day' | 'archive' | 'random';
 }
 
+/** Entrada del endpoint hackeruna/v1/most-read (plugin hackeruna-onthisday). */
+export interface MostReadPost {
+  id: number;
+  slug: string;
+  title: {
+    rendered: string;
+  };
+  date: string;
+  views: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -183,14 +194,43 @@ export class WordpressApiService {
   }
 
   /**
-   * Get most read posts (ordered by views)
-   * Note: WordPress REST API doesn't support orderby=views, so we fetch posts and sort client-side.
-   * Uses `_fields` instead of `_embed` because the sidebar only needs id/slug/title/views:
-   * the embedded payload made this request take ~9s instead of ~1.3s.
+   * Get most read posts (ordered by views).
+   * Usa el endpoint del plugin hackeruna-onthisday que consulta el top histórico
+   * real de vistas en servidor (el REST estándar no soporta orderby por vistas,
+   * y limitar la candidatura a los posts más recientes descartaba artículos
+   * viejos con muchas más lecturas, p. ej. los de ShipFrame).
    */
   getMostReadPosts(limit: number = 4): Observable<WpPost[]> {
+    const params = new HttpParams().set('limit', limit.toString());
+
+    const fetchMostRead = (): Observable<MostReadPost[]> =>
+      this.http.get<MostReadPost[]>(`${this.hackerunaApiUrl}/most-read`, { params });
+
+    return fetchMostRead().pipe(
+      map(posts => (posts ?? []).filter((p: MostReadPost) => p && typeof p.id === 'number' && !!p.slug)
+        .map((post: MostReadPost) => ({
+          id: post.id,
+          slug: post.slug,
+          date: post.date,
+          title: { rendered: post.title?.rendered ?? '' },
+          views: post.views,
+          post_views: post.views,
+          post_views_count: post.views
+        }) as WpPost)),
+      switchMap(posts => posts.length > 0
+        ? of(posts)
+        : this.getMostReadPostsLegacy(limit)),
+      catchError(() => this.getMostReadPostsLegacy(limit))
+    );
+  }
+
+  /**
+   * Fallback: "más leídas" solo entre los posts más recientes (ordena en cliente).
+   * Solo útil si el plugin del endpoint `/most-read` no está disponible.
+   */
+  private getMostReadPostsLegacy(limit: number = 4): Observable<WpPost[]> {
     const params = new HttpParams()
-      .set('per_page', '20') // Fetch more posts to ensure we get enough with views
+      .set('per_page', '20')
       .set('_fields', 'id,slug,title,date,views,post_views,post_views_count');
 
     return this.http.get<WpPost[]>(`${this.apiUrl}/posts`, { params }).pipe(

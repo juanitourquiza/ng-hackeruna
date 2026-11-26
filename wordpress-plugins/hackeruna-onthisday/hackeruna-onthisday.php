@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Hackeruna On This Day
  * Plugin URI: https://hackeruna.com
- * Description: Endpoints REST para el sidebar de Hackeruna: "Un día como hoy" (posts de años anteriores publicados en la misma fecha) y posts aleatorios del archivo con soporte de exclusión para evitar duplicados.
- * Version: 1.0.0
+ * Description: Endpoints REST para el sidebar de Hackeruna: "MÁS LEÍDAS" (top histórico real por vistas), "Un día como hoy" (posts de años anteriores publicados en la misma fecha) y posts aleatorios del archivo con soporte de exclusión para evitar duplicados.
+ * Version: 1.1.0
  * Author: Hackeruna
  * Author URI: https://hackeruna.com
  * License: GPL-2.0-or-later
@@ -54,6 +54,30 @@ class Hackeruna_On_This_Day
                     'maximum'           => 5,
                     'sanitize_callback' => 'absint',
                     'description'       => 'Cantidad de posts a devolver (1-5).',
+                ],
+                'exclude' => [
+                    'required'          => false,
+                    'type'              => 'string',
+                    'default'           => '',
+                    'sanitize_callback' => 'sanitize_text_field',
+                    'description'       => 'IDs separados por coma que no deben aparecer.',
+                ],
+            ],
+        ]);
+
+        register_rest_route(self::REST_NAMESPACE, '/most-read', [
+            'methods'             => WP_REST_Server::READABLE,
+            'callback'            => [$this, 'get_most_read_posts'],
+            'permission_callback' => '__return_true',
+            'args'                => [
+                'limit'   => [
+                    'required'          => false,
+                    'type'              => 'integer',
+                    'default'           => 5,
+                    'minimum'           => 1,
+                    'maximum'           => 10,
+                    'sanitize_callback' => 'absint',
+                    'description'       => 'Cantidad de posts a devolver (1-10).',
                 ],
                 'exclude' => [
                     'required'          => false,
@@ -116,6 +140,104 @@ class Hackeruna_On_This_Day
         $posts = $this->format_posts($ids, $selection['mode']);
 
         return rest_ensure_response($posts);
+    }
+
+    /**
+     * GET /hackeruna/v1/most-read
+     *
+     * Top histórico real de vistas: consulta TODAS las publicaciones ordenadas
+     * por el meta `post_views_count` (contador que incrementa hackeruna-translate
+     * al ver un post), no solo las recientes. Resultado cacheado unos minutos:
+     * las vistas totales cambian despacio y el widget no necesita datos en vivo.
+     */
+    public function get_most_read_posts(WP_REST_Request $request): WP_REST_Response
+    {
+        $limit   = min(10, max(1, (int) $request->get_param('limit')));
+        $exclude = $this->parse_exclude($request->get_param('exclude'));
+
+        $cache_key = 'hackeruna_mostread_' . $limit;
+        $ids       = get_transient($cache_key);
+
+        if (!is_array($ids) || empty($ids)) {
+            $ids = $this->query_most_read_ids();
+
+            set_transient($cache_key, $ids, 10 * MINUTE_IN_SECONDS);
+        }
+
+        $ids   = array_values(array_diff($ids, $exclude));
+        $ids   = array_slice($ids, 0, $limit);
+        $posts = $this->format_most_read_posts($ids);
+
+        return rest_ensure_response($posts);
+    }
+
+    /**
+     * IDs más leídos (meta `_post_views` >= 1, orden descendente por vistas,
+     * desempate por fecha reciente).
+     *
+     * @return int[]
+     */
+    private function query_most_read_ids(): array
+    {
+        $query = new WP_Query([
+            'post_type'           => 'post',
+            'post_status'         => 'publish',
+            'posts_per_page'      => 10,
+            'meta_key'            => 'post_views_count',
+            'orderby'             => [
+                'meta_value_num' => 'DESC',
+                'date'           => 'DESC',
+            ],
+            'meta_query'          => [
+                [
+                    'key'     => 'post_views_count',
+                    'value'   => 1,
+                    'compare' => '>=',
+                    'type'    => 'NUMERIC',
+                ],
+            ],
+            'fields'              => 'ids',
+            'no_found_rows'       => true,
+            'ignore_sticky_posts' => true,
+        ]);
+
+        return array_map('absint', $query->posts);
+    }
+
+    /**
+     * Respuesta pública del bloque "MÁS LEÍDAS".
+     * `title` llega como objeto {rendered} para casar con la forma WpPost que
+     * espera el frontend (misma convención del REST estándar).
+     *
+     * @param int[] $ids
+     * @return array<int, array<string, mixed>>
+     */
+    private function format_most_read_posts(array $ids): array
+    {
+        $posts = [];
+
+        foreach ($ids as $id) {
+            $post = get_post($id);
+
+            if (!$post || $post->post_status !== 'publish') {
+                continue;
+            }
+
+            $views = (int) get_post_meta($post->ID, 'post_views_count', true);
+
+            $posts[] = [
+                'id'         => (int) $post->ID,
+                'slug'       => $post->post_name,
+                'title'      => [
+                    'rendered' => html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'),
+                ],
+                'date'       => mysql2date('c', $post->post_date),
+                'views'      => $views,
+                'post_views' => $views,
+            ];
+        }
+
+        return $posts;
     }
 
     /**
