@@ -1,7 +1,8 @@
 # Deploy runbook — hackeruna.com
 
-> **Estado:** producción sigue en Cloudways hasta el corte de DNS. Hasta entonces vale la
-> sección «Cloudways (actual)»; después, solo «Droplet propio».
+> **Estado:** producción está en el droplet desde el 2026-12-23. No volver a ejecutar
+> `scripts/sync-final.sh`: sobrescribe las bases en uso. La sección «Cloudways (anterior)»
+> queda solo como referencia hasta cerrar esa cuenta.
 
 # Droplet propio (DigitalOcean)
 
@@ -34,7 +35,8 @@ Droplet Ubuntu 24.04 creado con clave SSH y backups activados.
 ```bash
 ssh-keygen -t ed25519 -f ~/.ssh/hackeruna_ci -N '' -C ci-hackeruna   # clave solo para GitHub
 rsync -a deploy scripts root@IP:/root/hackeruna-setup/
-ssh root@IP "bash /root/hackeruna-setup/scripts/bootstrap-droplet.sh '$(cat ~/.ssh/hackeruna_ci.pub)'"
+ssh-keygen -t ed25519 -f ~/.ssh/shipframe_ci -N '' -C ci-shipframe   # clave para landing-shipframe
+ssh root@IP "bash /root/hackeruna-setup/scripts/bootstrap-droplet.sh '$(cat ~/.ssh/hackeruna_ci.pub)' '$(cat ~/.ssh/shipframe_ci.pub)'"
 ```
 
 Antes de cerrar esa sesión, abrir otra para confirmar que se sigue entrando.
@@ -89,7 +91,7 @@ consulta tarda 1,5–1,7 s; `/hackeruna/v1/onthisday`, 0,6 s.
 
 | Sitio | Frontend | API (PHP en Docker) |
 | --- | --- | --- |
-| shipframe | `/srv/shipframe/web` | — |
+| shipframe | `/srv/shipframe/web/current` (lo publica el repo `landing-shipframe`) | — |
 | prislash | `/srv/prislash/web` | `/srv/prislash/api`, puerto 9101 |
 | veridata | `/srv/veridata/app` y `/srv/veridata/admin` | `/srv/veridata/api`, puerto 9102 |
 
@@ -132,7 +134,7 @@ en el servidor nuevo desde el corte.
 
 ---
 
-# Cloudways (actual)
+# Cloudways (anterior)
 
 ## Contexto
 
