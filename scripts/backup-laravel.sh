@@ -23,6 +23,8 @@ db() { docker compose exec -T db sh -c 'P="$1"; shift; MYSQL_PWD="$MYSQL_ROOT_PA
 tables() { db mysql -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$1'" < /dev/null; }
 
 for SITE in prislash veridata; do
+  # Un sitio que aún no se ha instalado en este servidor no es un error.
+  [ -f "/srv/$SITE/api/.env" ] || { echo "$(date '+%F %T') $SITE no está instalado, se omite"; continue; }
   DEST="$BASE/$DAY/$SITE"
   mkdir -p "$DEST"
   db mysqldump --single-transaction --no-tablespaces "$SITE" < /dev/null | gzip > "$DEST/db.sql.gz"
