@@ -1,0 +1,76 @@
+# WordPress headless de backend.hackeruna.com. En el servidor vive en /srv/hackeruna/wp.
+# Junto a este archivo deben existir .env (ver compose.env.example) y wp-content/ (de Cloudways).
+name: hackeruna-wp
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - "--character-set-server=utf8mb4"
+      - "--collation-server=utf8mb4_unicode_ci"
+      # Las bases viejas de WordPress usan fechas '0000-00-00', que el modo estricto rechaza.
+      - "--sql-mode=NO_ENGINE_SUBSTITUTION"
+      - "--innodb-buffer-pool-size=128M"
+      - "--max-connections=40"
+      - "--performance-schema=OFF"
+      - "--table-open-cache=400"
+      - "--disable-log-bin"
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD en .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    image: ${WP_IMAGE:?Falta WP_IMAGE en .env}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8090:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_TABLE_PREFIX: ${WP_TABLE_PREFIX:?Falta WP_TABLE_PREFIX en .env}
+      # Las mismas claves de Cloudways: algunos plugins cifran con ellas sus contraseñas.
+      WORDPRESS_AUTH_KEY: ${WP_AUTH_KEY:?Falta WP_AUTH_KEY en .env}
+      WORDPRESS_SECURE_AUTH_KEY: ${WP_SECURE_AUTH_KEY:?Falta WP_SECURE_AUTH_KEY en .env}
+      WORDPRESS_LOGGED_IN_KEY: ${WP_LOGGED_IN_KEY:?Falta WP_LOGGED_IN_KEY en .env}
+      WORDPRESS_NONCE_KEY: ${WP_NONCE_KEY:?Falta WP_NONCE_KEY en .env}
+      WORDPRESS_AUTH_SALT: ${WP_AUTH_SALT:?Falta WP_AUTH_SALT en .env}
+      WORDPRESS_SECURE_AUTH_SALT: ${WP_SECURE_AUTH_SALT:?Falta WP_SECURE_AUTH_SALT en .env}
+      WORDPRESS_LOGGED_IN_SALT: ${WP_LOGGED_IN_SALT:?Falta WP_LOGGED_IN_SALT en .env}
+      WORDPRESS_NONCE_SALT: ${WP_NONCE_SALT:?Falta WP_NONCE_SALT en .env}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_AUTO_UPDATE_CORE', 'minor');
+        if (getenv('RSSSL_KEY')) { define('RSSSL_KEY', getenv('RSSSL_KEY')); }
+        if (getenv('WP_PRECORTE')) { define('DISABLE_WP_CRON', true); define('JETPACK_DEV_DEBUG', true); }
+      # «1» mientras el sitio original siga vivo: evita tareas, avisos y sincronización dobles.
+      WP_PRECORTE: ${WP_PRECORTE:-}
+      # Clave de Really Simple SSL (opcional).
+      RSSSL_KEY: ${WP_RSSSL_KEY:-}
+      # Lo lee el plugin hackeruna-contact. Sin ella el formulario aceptaría sin verificar.
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:?Falta RECAPTCHA_SECRET_KEY en .env}
+    volumes:
+      - wp-core:/var/www/html
+      - ./wp-content:/var/www/html/wp-content
+      - ./apache-limites.conf:/etc/apache2/conf-enabled/zz-limites.conf:ro
+      - ./php-hackeruna.ini:/usr/local/etc/php/conf.d/zz-hackeruna.ini:ro
+    mem_limit: 768m
+
+volumes:
+  db-data:
+  wp-core:

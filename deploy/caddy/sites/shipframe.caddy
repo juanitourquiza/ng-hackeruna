@@ -1,0 +1,10 @@
+shipframe.hackeruna.com {
+	import ../precorte/shipframe*.caddy
+	import seguridad
+	encode zstd gzip
+	root * /srv/shipframe/web
+	import cache_angular
+	redir /en / permanent
+	redir /en/ / permanent
+	file_server
+}

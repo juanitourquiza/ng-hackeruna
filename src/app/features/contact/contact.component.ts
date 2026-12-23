@@ -1,7 +1,7 @@
 import { Component, signal, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { TranslocoModule } from '@jsverse/transloco';
 import { environment } from '../../../environments/environment';
 import { GoogleAnalyticsService } from '../../core/services/google-analytics.service';
@@ -16,7 +16,7 @@ interface ContactForm {
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [FormsModule, HttpClientModule, TranslocoModule],
+  imports: [FormsModule, TranslocoModule],
   templateUrl: './contact.component.html',
   styleUrls: ['./contact.component.scss']
 })

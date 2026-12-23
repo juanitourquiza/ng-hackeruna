@@ -1,0 +1,14 @@
+www.prislash.com {
+	import ../precorte/prislash*.caddy
+	redir https://prislash.com{uri} permanent
+}
+
+prislash.com {
+	import ../precorte/prislash*.caddy
+	import spa /srv/prislash/web
+}
+
+api.prislash.com {
+	import ../precorte/prislash*.caddy
+	import laravel /srv/prislash/api 9101
+}

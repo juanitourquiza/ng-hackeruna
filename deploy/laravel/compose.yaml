@@ -1,0 +1,28 @@
+# API Laravel de prislash y veridata. En el servidor vive en /srv/laravel.
+# El código está en /srv/<sitio>/api y se monta en la misma ruta para que Caddy y PHP coincidan.
+# Usan el MySQL de WordPress (servicio «db»), cada una con su propia base y usuario.
+name: laravel
+
+x-php: &php
+  image: sitios-php:8.4
+  restart: unless-stopped
+  mem_limit: 384m
+  networks: [mysql]
+
+services:
+  prislash:
+    <<: *php
+    build: .
+    working_dir: /srv/prislash/api
+    ports: ["127.0.0.1:9101:9000"]
+    volumes: ["/srv/prislash/api:/srv/prislash/api"]
+  veridata:
+    <<: *php
+    working_dir: /srv/veridata/api
+    ports: ["127.0.0.1:9102:9000"]
+    volumes: ["/srv/veridata/api:/srv/veridata/api"]
+
+networks:
+  mysql:
+    name: hackeruna-wp_default
+    external: true

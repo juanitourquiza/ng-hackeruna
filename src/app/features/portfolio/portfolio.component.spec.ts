@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach, beforeAll } from 'vitest';
 import { ComponentFixture, TestBed, getTestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PortfolioComponent } from './portfolio.component';
+import { PROJECTS } from '../../core/data/projects.data';
 import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
 import es from '../../../assets/i18n/es.json';
 
@@ -53,15 +54,16 @@ describe('PortfolioComponent', () => {
       expect(component.selectedCategory()).toBe('all');
     });
 
-    it('debería tener 10 proyectos cargados', () => {
-      expect(component.projects().length).toBe(10);
+    it('debería cargar todos los proyectos, sin ids repetidos', () => {
+      expect(component.projects()).toEqual(PROJECTS);
+      expect(new Set(PROJECTS.map(p => p.id)).size).toBe(PROJECTS.length);
     });
 
     it('debería mostrar todos los proyectos cuando la categoría es "all"', () => {
       component.selectCategory('all');
       
       const filtered = component.filteredProjects;
-      expect(filtered.length).toBe(10);
+      expect(filtered.length).toBe(PROJECTS.length);
     });
 
     it('debería filtrar proyectos por categoría "web"', () => {
@@ -123,7 +125,7 @@ describe('PortfolioComponent', () => {
         expect(project.id).toBeDefined();
         expect(project.title).toBeDefined();
         expect(project.description).toBeDefined();
-        expect(project.image).toBeDefined();
+        expect(project.summary).toBeDefined();
         expect(project.category).toBeDefined();
         expect(project.technologies).toBeDefined();
         expect(Array.isArray(project.technologies)).toBe(true);
@@ -149,11 +151,11 @@ describe('PortfolioComponent', () => {
       expect(kipuBank?.technologies).toContain('Solidity ^0.8.29');
     });
 
-    it('todos los proyectos deberían tener imagen de Hackeruna', () => {
-      const projects = component.projects();
-      const allHaveImage = projects.every(p => p.image.includes('hackeruna'));
-      
-      expect(allHaveImage).toBe(true);
+    it('todos los proyectos deberían tener color e icono para su banner', () => {
+      component.projects().forEach(project => {
+        expect(project.accent).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(project.icon).toBeTruthy();
+      });
     });
 
     it('debería tener links de GitHub en proyectos específicos', () => {
@@ -181,12 +183,15 @@ describe('PortfolioComponent', () => {
       });
     });
 
-    it('la suma de proyectos por categoría debería ser mayor que el total', () => {
-      // Nota: Algunos proyectos pueden estar en múltiples categorías conceptualmente
-      // pero en el código cada proyecto tiene UNA categoría
-      const totalProjects = component.projects().length;
-      
-      expect(totalProjects).toBe(10);
+    it('los filtros por categoría deberían cubrir todos los proyectos', () => {
+      const total = component.filters
+        .filter(f => f.key !== 'all')
+        .reduce((sum, f) => {
+          component.selectCategory(f.key);
+          return sum + component.filteredProjects.length;
+        }, 0);
+
+      expect(total).toBe(component.projects().length);
     });
   });
 });

@@ -1,0 +1,55 @@
+# /etc/caddy/Caddyfile del droplet. Un archivo por sitio en /etc/caddy/sites/.
+# Validar y recargar: caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+
+(seguridad) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# Caché de un build de Angular: un año solo para los archivos con hash que existen.
+(cache_angular) {
+	@hash {
+		path_regexp -[A-Za-z0-9_-]{8}\.(js|css)$
+		file
+	}
+	header ?Cache-Control "no-cache"
+	header @hash Cache-Control "public, max-age=31536000, immutable"
+}
+
+# Aplicación de una sola página. Uso: import spa /ruta/al/build
+(spa) {
+	import seguridad
+	encode zstd gzip
+	root * {args[0]}
+	import cache_angular
+	@codigo path *.js *.css
+	handle @codigo {
+		file_server
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# API Laravel. Uso: import laravel /ruta/al/proyecto puerto
+(laravel) {
+	import seguridad
+	encode zstd gzip
+	root * {args[0]}/public
+	# Solo index.php se ejecuta; cualquier otro .php responde 404.
+	@otro_php {
+		path *.php
+		not path /index.php
+	}
+	respond @otro_php 404
+	php_fastcgi 127.0.0.1:{args[1]}
+	file_server
+}
+
+import sites/*.caddy
