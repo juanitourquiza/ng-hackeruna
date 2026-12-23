@@ -5,7 +5,7 @@ www.prislash.com {
 
 prislash.com {
 	import ../precorte/prislash*.caddy
-	import spa /srv/prislash/web
+	import spa /srv/prislash/web/current
 }
 
 api.prislash.com {

@@ -67,6 +67,9 @@ services:
     volumes:
       - wp-core:/var/www/html
       - ./wp-content:/var/www/html/wp-content
+      - ./wp-cli.phar:/usr/local/bin/wp:ro
+      # Imágenes que sube el agente de noticias; WordPress solo las lee.
+      - /srv/hackeruna/intercambio:/srv/hackeruna/intercambio:ro
       - ./apache-limites.conf:/etc/apache2/conf-enabled/zz-limites.conf:ro
       - ./php-hackeruna.ini:/usr/local/etc/php/conf.d/zz-hackeruna.ini:ro
     mem_limit: 768m
