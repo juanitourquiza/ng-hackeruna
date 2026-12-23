@@ -1,0 +1,2 @@
+# Recordatorios de visita (10:00 Ecuador).
+* * * * * root docker exec -u www-data laravel-prislash-1 php /srv/prislash/api/current/artisan schedule:run >/dev/null 2>&1

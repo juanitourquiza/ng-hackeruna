@@ -26,17 +26,38 @@ ssh root@IP 'runuser -u deploy -- bash -s -- rollback' < scripts/activate-releas
 
 Los cambios de `deploy/` (Caddy, compose) no se despliegan solos: repetir el paso 1.
 
+## Agente de noticias (Hermes)
+
+Entra como `hermes`, sin terminal. Puede usar `wp` (WP-CLI dentro del contenedor), dejar imágenes en
+`/srv/hackeruna/intercambio` y pedir un respaldo; no llega al resto del servidor.
+
+```bash
+scp imagen.png hermes@IP:/srv/hackeruna/intercambio/
+ssh hermes@IP 'wp media import /srv/hackeruna/intercambio/imagen.png --post_id=ID --featured_image --porcelain'
+ssh hermes@IP 'wp post create - --post_title="Título" --post_status=draft --porcelain' < cuerpo.html
+ssh hermes@IP 'sudo -n /usr/local/sbin/backup-hackeruna'   # antes de actualizar plugins
+```
+
+La clave se genera en el equipo de Hermes; la pública va en `keys/hermes.pub`.
+
+Los recordatorios de prislash se activan solo en el servidor que está en producción, para no enviarlos
+dobles: `install -m 644 deploy/cron-prislash /etc/cron.d/prislash`.
+
 ## Migración
 
 ### 1. Preparar el servidor
 
 Droplet Ubuntu 24.04 creado con clave SSH y backups activados.
 
+Hace falta una clave pública por usuario en `keys/` (una por proyecto, y la del agente de noticias):
+
 ```bash
-ssh-keygen -t ed25519 -f ~/.ssh/hackeruna_ci -N '' -C ci-hackeruna   # clave solo para GitHub
-rsync -a deploy scripts root@IP:/root/hackeruna-setup/
-ssh-keygen -t ed25519 -f ~/.ssh/shipframe_ci -N '' -C ci-shipframe   # clave para landing-shipframe
-ssh root@IP "bash /root/hackeruna-setup/scripts/bootstrap-droplet.sh '$(cat ~/.ssh/hackeruna_ci.pub)' '$(cat ~/.ssh/shipframe_ci.pub)'"
+mkdir -p keys
+for S in hackeruna shipframe prislash veridata; do ssh-keygen -t ed25519 -f ~/.ssh/${S}_ci -N '' -C ci-$S; done
+cp ~/.ssh/hackeruna_ci.pub keys/deploy.pub
+for S in shipframe prislash veridata; do cp ~/.ssh/${S}_ci.pub keys/deploy-$S.pub; done
+rsync -a deploy scripts keys root@IP:/root/hackeruna-setup/
+ssh root@IP "bash /root/hackeruna-setup/scripts/bootstrap-droplet.sh"
 ```
 
 Antes de cerrar esa sesión, abrir otra para confirmar que se sigue entrando.
@@ -92,8 +113,12 @@ consulta tarda 1,5–1,7 s; `/hackeruna/v1/onthisday`, 0,6 s.
 | Sitio | Frontend | API (PHP en Docker) |
 | --- | --- | --- |
 | shipframe | `/srv/shipframe/web/current` (lo publica el repo `landing-shipframe`) | — |
-| prislash | `/srv/prislash/web` | `/srv/prislash/api`, puerto 9101 |
-| veridata | `/srv/veridata/app` y `/srv/veridata/admin` | `/srv/veridata/api`, puerto 9102 |
+| prislash | `/srv/prislash/web/current` | `/srv/prislash/api/current`, puerto 9101 |
+| veridata | `/srv/veridata/app/current` y `/srv/veridata/admin/current` | `/srv/veridata/api/current`, puerto 9102 |
+
+Cada repo publica solo al fusionar en `main`. Las API guardan `.env` y `storage` en `api/shared`, que
+los despliegues no tocan. Volver atrás una API:
+`ssh root@IP 'deploy-laravel prislash rollback'` (no deshace migraciones).
 
 Las API usan `/srv/laravel` (`deploy/laravel/`) y el MySQL de WordPress, cada una con su base y su
 usuario. Respaldo: `/usr/local/sbin/backup-laravel`, diario 08:20 UTC, en `/root/laravel-backups`.

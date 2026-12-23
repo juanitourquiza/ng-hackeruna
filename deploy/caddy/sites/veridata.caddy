@@ -1,11 +1,11 @@
 veridata.hackeruna.com {
 	import ../precorte/veridata*.caddy
-	import spa /srv/veridata/app
+	import spa /srv/veridata/app/current
 }
 
 adminveridata.hackeruna.com {
 	import ../precorte/veridata*.caddy
-	import spa /srv/veridata/admin
+	import spa /srv/veridata/admin/current
 }
 
 backveridata.hackeruna.com {

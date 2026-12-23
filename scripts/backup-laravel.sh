@@ -24,11 +24,11 @@ tables() { db mysql -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE 
 
 for SITE in prislash veridata; do
   # Un sitio que aún no se ha instalado en este servidor no es un error.
-  [ -f "/srv/$SITE/api/.env" ] || { echo "$(date '+%F %T') $SITE no está instalado, se omite"; continue; }
+  [ -f "/srv/$SITE/api/shared/.env" ] || { echo "$(date '+%F %T') $SITE no está instalado, se omite"; continue; }
   DEST="$BASE/$DAY/$SITE"
   mkdir -p "$DEST"
   db mysqldump --single-transaction --no-tablespaces "$SITE" < /dev/null | gzip > "$DEST/db.sql.gz"
-  tar czf "$DEST/archivos.tgz" -C "/srv/$SITE/api" .env storage/app
+  tar czf "$DEST/archivos.tgz" -C "/srv/$SITE/api/shared" .env storage/app
   [[ "$(gunzip -c "$DEST/db.sql.gz" | tail -1)" == *'Dump completed'* ]] || fail "$SITE: volcado incompleto"
   db mysql -e "DROP DATABASE IF EXISTS $TEST_DB; CREATE DATABASE $TEST_DB" < /dev/null
   gunzip -c "$DEST/db.sql.gz" | db mysql "$TEST_DB"

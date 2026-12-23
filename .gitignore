@@ -64,3 +64,6 @@ wp-content/wp-cache-config.php
 # Vitest
 coverage/
 .vitest/
+
+# Claves públicas para bootstrap-droplet.sh
+keys/

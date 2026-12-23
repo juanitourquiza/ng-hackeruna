@@ -41,14 +41,16 @@
 (laravel) {
 	import seguridad
 	encode zstd gzip
-	root * {args[0]}/public
+	root * {args[0]}/current/public
 	# Solo index.php se ejecuta; cualquier otro .php responde 404.
 	@otro_php {
 		path *.php
 		not path /index.php
 	}
 	respond @otro_php 404
-	php_fastcgi 127.0.0.1:{args[1]}
+	php_fastcgi 127.0.0.1:{args[1]} {
+		resolve_root_symlink
+	}
 	file_server
 }
 

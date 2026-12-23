@@ -1,0 +1,4 @@
+# /etc/sudoers.d/sitios — cada usuario solo puede ejecutar lo suyo; los scripts validan sus argumentos.
+deploy-prislash ALL=(root) NOPASSWD: /usr/local/sbin/deploy-laravel prislash *
+deploy-veridata ALL=(root) NOPASSWD: /usr/local/sbin/deploy-laravel veridata *
+hermes ALL=(root) NOPASSWD: /usr/local/sbin/wp-hackeruna, /usr/local/sbin/backup-hackeruna ""
