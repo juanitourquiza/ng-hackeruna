@@ -1,0 +1,14 @@
+veridata.hackeruna.com {
+	import ../precorte/veridata*.caddy
+	import spa /srv/veridata/app
+}
+
+adminveridata.hackeruna.com {
+	import ../precorte/veridata*.caddy
+	import spa /srv/veridata/admin
+}
+
+backveridata.hackeruna.com {
+	import ../precorte/veridata*.caddy
+	import laravel /srv/veridata/api 9102
+}

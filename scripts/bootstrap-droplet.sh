@@ -71,6 +71,8 @@ echo "== Carpetas de hackeruna"
 install -d -m 755 /srv/hackeruna
 install -d -m 755 -o deploy -g deploy /srv/hackeruna/web /srv/hackeruna/web/releases
 install -d -m 750 /srv/hackeruna/wp
+install -d -m 755 /srv/laravel /srv/shipframe/web /srv/prislash/{web,api} /srv/veridata/{app,admin,api}
+install -m 644 "$SRC"/deploy/laravel/{Dockerfile,compose.yaml,php.ini,pool.conf} /srv/laravel/
 install -m 644 "$SRC"/deploy/wp/{compose.yaml,apache-limites.conf,php-hackeruna.ini} /srv/hackeruna/wp/
 
 echo "== Caddy"
@@ -78,10 +80,12 @@ install -d -m 755 /etc/caddy/sites /etc/caddy/precorte
 install -d -m 755 -o caddy -g caddy /var/log/caddy
 install -m 644 "$SRC/deploy/caddy/Caddyfile" /etc/caddy/Caddyfile
 # La primera vez se instala en modo «antes del corte»; repetir el script no lo reactiva.
-if [ ! -f /etc/caddy/sites/hackeruna.caddy ]; then
-  echo 'tls internal' > /etc/caddy/precorte/hackeruna.caddy
-fi
-install -m 644 "$SRC/deploy/caddy/sites/hackeruna.caddy" /etc/caddy/sites/hackeruna.caddy
+for SITE in hackeruna shipframe prislash veridata; do
+  if [ ! -f "/etc/caddy/sites/$SITE.caddy" ]; then
+    echo 'tls internal' > "/etc/caddy/precorte/$SITE.caddy"
+  fi
+  install -m 644 "$SRC/deploy/caddy/sites/$SITE.caddy" "/etc/caddy/sites/$SITE.caddy"
+done
 # Validar como caddy: como root crearía los registros con dueño root y Caddy no podría escribir.
 runuser -u caddy -- caddy validate --config /etc/caddy/Caddyfile
 systemctl reload-or-restart caddy
@@ -108,7 +112,9 @@ systemctl restart fail2ban
 echo "== Respaldo diario (08:00 UTC = 03:00 Ecuador)"
 install -m 700 "$SRC/scripts/backup-hackeruna.sh" /usr/local/sbin/backup-hackeruna
 echo '0 8 * * * root /usr/local/sbin/backup-hackeruna >> /var/log/hackeruna-backup.log 2>&1' > /etc/cron.d/hackeruna-backup
-chmod 644 /etc/cron.d/hackeruna-backup
+install -m 700 "$SRC/scripts/backup-laravel.sh" /usr/local/sbin/backup-laravel
+echo '20 8 * * * root /usr/local/sbin/backup-laravel >> /var/log/laravel-backup.log 2>&1' > /etc/cron.d/laravel-backup
+chmod 644 /etc/cron.d/hackeruna-backup /etc/cron.d/laravel-backup
 
 echo "== Firewall"
 ufw allow 22/tcp

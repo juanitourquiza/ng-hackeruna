@@ -79,7 +79,8 @@ jobs:
         run: |
           opts=(-fsS --max-time 20 --retry 5 --retry-delay 3 --retry-all-errors --resolve "hackeruna.com:443:$HOST")
           if [ "$PRECORTE" = "true" ]; then opts+=(-k); fi
-          main=$(basename browser/main-*.js)
+          main=$(find browser -maxdepth 1 -name 'main-*.js' -printf '%f\n' | head -n 1)
+          [ -n "$main" ]
           curl "${opts[@]}" https://hackeruna.com/ | grep -F "$main" > /dev/null
           curl "${opts[@]}" -o /dev/null "https://hackeruna.com/$main"
           curl "${opts[@]}" https://hackeruna.com/portfolio | grep -F "$main" > /dev/null

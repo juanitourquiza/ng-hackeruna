@@ -85,27 +85,49 @@ curl -k --resolve backend.hackeruna.com:443:IP -D - -o /dev/null \
 `X-WP-Total` debe coincidir con el de producción. Referencia de Cloudways (2026-12-22): esa
 consulta tarda 1,5–1,7 s; `/hackeruna/v1/onthisday`, 0,6 s.
 
-### 5. Corte de DNS
+### 5. Otros sitios del mismo droplet
 
-1. Un día antes, bajar a 300 s el TTL de los registros A de `@`, `www` y `backend`.
-2. Dejar de publicar, repetir la importación del paso 2 con un volcado nuevo.
-3. Cambiar los tres registros A a la IP nueva. **No tocar los MX** (correo).
-4. Cuando `dig +short hackeruna.com @1.1.1.1` devuelva la IP nueva:
+| Sitio | Frontend | API (PHP en Docker) |
+| --- | --- | --- |
+| shipframe | `/srv/shipframe/web` | — |
+| prislash | `/srv/prislash/web` | `/srv/prislash/api`, puerto 9101 |
+| veridata | `/srv/veridata/app` y `/srv/veridata/admin` | `/srv/veridata/api`, puerto 9102 |
+
+Las API usan `/srv/laravel` (`deploy/laravel/`) y el MySQL de WordPress, cada una con su base y su
+usuario. Respaldo: `/usr/local/sbin/backup-laravel`, diario 08:20 UTC, en `/root/laravel-backups`.
+
+### 6. Corte de DNS
+
+Se puede cortar sitio por sitio. Registros A que cambian a la IP nueva:
+
+| Sitio | Registros | Archivo de precorte |
+| --- | --- | --- |
+| shipframe | `shipframe` | `shipframe.caddy` |
+| prislash | `@`, `www` y `api` de prislash.com | `prislash.caddy` |
+| veridata | `veridata`, `adminveridata`, `backveridata` | `veridata.caddy` |
+| hackeruna | `@`, `www`, `backend` | `hackeruna.caddy` |
+
+1. Al menos 4 horas antes (el TTL actual), bajar a 300 s el TTL de esos registros.
+2. Dejar de publicar y ejecutar `scripts/sync-final.sh` para el sitio.
+3. Cambiar los registros A. **No tocar los MX** (correo).
+4. Cuando `dig +short DOMINIO @1.1.1.1` devuelva la IP nueva:
    ```bash
-   rm /etc/caddy/precorte/hackeruna.caddy && systemctl reload caddy
+   rm /etc/caddy/precorte/SITIO.caddy && systemctl reload caddy
    ```
-   En `/srv/hackeruna/wp/.env` vaciar `WP_PRECORTE` y ejecutar `docker compose up -d`: reactiva
-   las tareas programadas y Jetpack.
-5. Borrar la variable `DEPLOY_PRECORTE` en GitHub y comprobar portada, un post, traducción al
-   inglés, contador de vistas y formulario de contacto.
+5. Reactivar las tareas programadas, solo después del corte y tras quitarlas en Cloudways:
+   - hackeruna: vaciar `WP_PRECORTE` en `/srv/hackeruna/wp/.env` y `docker compose up -d`.
+   - prislash: `/etc/cron.d/prislash` con
+     `* * * * * root docker exec -u www-data laravel-prislash-1 php artisan schedule:run >/dev/null 2>&1`
+6. hackeruna: borrar la variable `DEPLOY_PRECORTE` en GitHub y comprobar portada, un post,
+   traducción al inglés, contador de vistas y formulario de contacto.
 
-**Volver atrás:** devolver los registros A a la IP de Cloudways. Se pierden los comentarios y
-vistas recibidos en el servidor nuevo desde el corte.
+**Volver atrás:** devolver los registros A a la IP de Cloudways. Se pierde lo que se haya escrito
+en el servidor nuevo desde el corte.
 
-### 6. Cierre (dos semanas después)
+### 7. Cierre (dos semanas después)
 
-- Confirmar que el correo de `hackeruna.com` **no** se paga como complemento de Cloudways: si es
-  así, cancelar la cuenta borraría los buzones.
+- El buzón de `hackeruna.com` se paga como complemento de Cloudways, y los sitios envían su correo
+  por él: moverlo, o confirmar con Cloudways que puede quedarse sin servidor, **antes** de cancelar.
 - Sacar `dist/` del repo y borrar `.htaccess`, `copy-htaccess.js`, `deploy.sh` y la sección de abajo.
 
 ---
