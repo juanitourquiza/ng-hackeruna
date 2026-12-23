@@ -19,12 +19,12 @@ case "$SITE" in
 esac
 BASE="/srv/$SITE/api"
 PHP="laravel-$SITE-1"
-[ -L "$BASE/current" ] || die "$BASE no usa versiones"
+[ -d "$BASE/releases" ] && [ -f "$BASE/shared/.env" ] || die "$BASE no está preparado: faltan releases/ o shared/.env"
 
 exec 9>"/run/lock/deploy-laravel-$SITE"
 flock -w 120 9 || die "hay otro despliegue en curso"
 cd "$BASE"
-CURRENT="$(readlink current)"
+CURRENT="$(readlink current || true)"   # vacío en el primer despliegue
 
 artisan() { docker exec -u www-data -w "$1" "$PHP" php artisan "${@:2}" < /dev/null; }
 point_to() {
@@ -47,6 +47,8 @@ case "${2:-}" in
     NEW="$BASE/releases/$SHA"
     [ "$CURRENT" != "releases/$SHA" ] || { echo "Ya activa: $SHA"; exit 0; }
     [ -d "$IN" ] || die "no se ha subido $SHA"
+    # La versión anterior es la red de seguridad: no se reconstruye, se vuelve a ella con rollback.
+    [ "$(cat .previous 2>/dev/null || true)" != "releases/$SHA" ] || die "$SHA es la versión anterior; usar rollback"
     rm -rf -- "$NEW"
     mkdir "$NEW"
     # Se lee como el usuario que subió y se descartan los enlaces: así no puede apuntar a archivos ajenos.
@@ -77,16 +79,18 @@ case "${2:-}" in
       (umask 077; docker compose -f /srv/hackeruna/wp/compose.yaml exec -T db sh -c \
         "MYSQL_PWD=\$MYSQL_ROOT_PASSWORD exec mysqldump -uroot --single-transaction --no-tablespaces $SITE" \
         < /dev/null | gzip > "$DUMP")
+      [[ "$(gunzip -c "$DUMP" | tail -n 1)" == *'Dump completed'* ]] || die "copia previa incompleta; no se migra"
       echo "Migraciones pendientes; copia previa en $DUMP"
       artisan "$NEW" migrate --force
     fi
 
     point_to "releases/$SHA"
     if ! healthy; then
+      [ -n "$CURRENT" ] || die "$URL no responde bien y no hay versión anterior"
       point_to "$CURRENT"
       die "$URL no responde bien; se volvió a $CURRENT (las migraciones no se deshacen)"
     fi
-    echo "$CURRENT" > .previous
+    [ -z "$CURRENT" ] || echo "$CURRENT" > .previous
     rm -rf -- "$IN"
     # Conserva las últimas KEEP; nunca borra la activa ni la anterior.
     while read -r OLD; do

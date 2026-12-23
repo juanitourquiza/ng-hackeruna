@@ -90,6 +90,7 @@ install -d -m 755 -o hermes -g hermes /srv/hackeruna/intercambio
 install -d -m 755 /srv/laravel
 for SITE in prislash veridata; do
   install -d -m 755 "/srv/$SITE" "/srv/$SITE/api" "/srv/$SITE/api/releases" "/srv/$SITE/api/shared"
+  install -d -m 755 -o 33 -g 33 "/srv/$SITE/api/shared/storage"
   install -d -m 755 -o "deploy-$SITE" -g "deploy-$SITE" "/srv/$SITE/incoming"
 done
 for DIR in prislash/web veridata/app veridata/admin; do
@@ -98,6 +99,15 @@ for DIR in prislash/web veridata/app veridata/admin; do
 done
 install -m 644 "$SRC"/deploy/laravel/{Dockerfile,compose.yaml,php.ini,pool.conf} /srv/laravel/
 install -m 644 "$SRC"/deploy/wp/{compose.yaml,apache-limites.conf,php-hackeruna.ini} /srv/hackeruna/wp/
+if [ ! -f /srv/hackeruna/wp/wp-cli.phar ]; then
+  WPCLI=3.0.1
+  TMP="$(mktemp -d)"
+  curl -fsSL -o "$TMP/wp" "https://github.com/wp-cli/wp-cli/releases/download/v$WPCLI/wp-cli-$WPCLI.phar"
+  curl -fsSL -o "$TMP/sha" "https://github.com/wp-cli/wp-cli/releases/download/v$WPCLI/wp-cli-$WPCLI.phar.sha512"
+  echo "$(cut -d' ' -f1 "$TMP/sha")  $TMP/wp" | sha512sum -c -
+  install -m 644 "$TMP/wp" /srv/hackeruna/wp/wp-cli.phar
+  rm -rf -- "$TMP"
+fi
 
 echo "== Caddy"
 install -d -m 755 /etc/caddy/sites /etc/caddy/precorte

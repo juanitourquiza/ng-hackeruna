@@ -38,8 +38,10 @@ ssh hermes@IP 'wp post create - --post_title="Título" --post_status=draft --por
 ssh hermes@IP 'sudo -n /usr/local/sbin/backup-hackeruna'   # antes de actualizar plugins
 ```
 
-`wp-cli.phar` se guarda en `/srv/hackeruna/wp/`; se descarga de las versiones oficiales de WP-CLI
-comprobando su SHA-512, antes de levantar el contenedor.
+La clave se genera en el equipo de Hermes; la pública va en `keys/hermes.pub`.
+
+Los recordatorios de prislash se activan solo en el servidor que está en producción, para no enviarlos
+dobles: `install -m 644 deploy/cron-prislash /etc/cron.d/prislash`.
 
 ## Migración
 
