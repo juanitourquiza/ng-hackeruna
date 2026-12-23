@@ -2,7 +2,7 @@ shipframe.hackeruna.com {
 	import ../precorte/shipframe*.caddy
 	import seguridad
 	encode zstd gzip
-	root * /srv/shipframe/web
+	root * /srv/shipframe/web/current
 	import cache_angular
 	redir /en / permanent
 	redir /en/ / permanent

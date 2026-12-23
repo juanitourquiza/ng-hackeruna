@@ -2,11 +2,13 @@
 # Prepara un droplet Ubuntu 24.04 nuevo. Es idempotente: se puede repetir.
 # Desde la Mac, en la raíz del repo:
 #   rsync -a deploy scripts root@IP:/root/hackeruna-setup/
-#   ssh root@IP "bash /root/hackeruna-setup/scripts/bootstrap-droplet.sh 'ssh-ed25519 AAAA... ci'"
-# El argumento es la clave PÚBLICA con la que GitHub Actions entra como usuario deploy.
+#   ssh root@IP "bash /root/hackeruna-setup/scripts/bootstrap-droplet.sh 'ssh-ed25519 AAAA... ci' 'ssh-ed25519 AAAA... ci-shipframe'"
+# Son las claves PÚBLICAS de GitHub Actions: la de ng-hackeruna (usuario deploy) y la de
+# landing-shipframe (usuario deploy-shipframe). Cada una solo puede escribir en su sitio.
 set -euo pipefail
 
 CI_KEY="${1:-}"
+SHIPFRAME_KEY="${2:-}"
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 die() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -15,6 +17,7 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 . /etc/os-release
 [ "$ID" = ubuntu ] || die "solo Ubuntu"
 [[ "$CI_KEY" == ssh-ed25519\ * ]] || die "falta la clave pública ed25519 de CI"
+[[ "$SHIPFRAME_KEY" == ssh-ed25519\ * ]] || die "falta la clave pública ed25519 de shipframe"
 # Protege otros servidores: si ya hay contenedores y esto no es el droplet de hackeruna, parar.
 if [ ! -d /srv/hackeruna ] && command -v docker >/dev/null && [ -n "$(docker ps -q)" ]; then
   die "este servidor ya tiene otras aplicaciones en marcha"
@@ -59,19 +62,25 @@ if [ ! -f /etc/docker/daemon.json ]; then
   systemctl restart docker
 fi
 
-echo "== Usuario deploy (sin sudo ni Docker)"
-id deploy >/dev/null 2>&1 || adduser --disabled-password --gecos '' deploy
-install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+echo "== Usuarios de despliegue (sin sudo ni Docker)"
 # «restrict» impide túneles y terminal; solo se pueden ejecutar comandos.
-echo "restrict $CI_KEY" > /home/deploy/.ssh/authorized_keys
-chown deploy:deploy /home/deploy/.ssh/authorized_keys
-chmod 600 /home/deploy/.ssh/authorized_keys
+deploy_user() {
+  id "$1" >/dev/null 2>&1 || adduser --disabled-password --gecos '' "$1"
+  install -d -m 700 -o "$1" -g "$1" "/home/$1/.ssh"
+  echo "restrict $2" > "/home/$1/.ssh/authorized_keys"
+  chown "$1:$1" "/home/$1/.ssh/authorized_keys"
+  chmod 600 "/home/$1/.ssh/authorized_keys"
+}
+deploy_user deploy "$CI_KEY"
+deploy_user deploy-shipframe "$SHIPFRAME_KEY"
 
 echo "== Carpetas de hackeruna"
 install -d -m 755 /srv/hackeruna
 install -d -m 755 -o deploy -g deploy /srv/hackeruna/web /srv/hackeruna/web/releases
 install -d -m 750 /srv/hackeruna/wp
-install -d -m 755 /srv/laravel /srv/shipframe/web /srv/prislash/{web,api} /srv/veridata/{app,admin,api}
+install -d -m 755 /srv/shipframe
+install -d -m 755 -o deploy-shipframe -g deploy-shipframe /srv/shipframe/web /srv/shipframe/web/releases
+install -d -m 755 /srv/laravel /srv/prislash/{web,api} /srv/veridata/{app,admin,api}
 install -m 644 "$SRC"/deploy/laravel/{Dockerfile,compose.yaml,php.ini,pool.conf} /srv/laravel/
 install -m 644 "$SRC"/deploy/wp/{compose.yaml,apache-limites.conf,php-hackeruna.ini} /srv/hackeruna/wp/
 
