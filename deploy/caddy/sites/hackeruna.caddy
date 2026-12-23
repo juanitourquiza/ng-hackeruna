@@ -1,0 +1,71 @@
+# hackeruna.com (Angular estático) y backend.hackeruna.com (WordPress en Docker).
+#
+# Antes del corte de DNS no se puede emitir el certificado real. Mientras exista
+# /etc/caddy/precorte/hackeruna.caddy con la línea «tls internal», Caddy usa uno propio y el
+# sitio se prueba con: curl -k --resolve hackeruna.com:443:IP https://hackeruna.com/
+# En el corte se borra ese archivo y se recarga Caddy.
+
+www.hackeruna.com {
+	import ../precorte/hackeruna*.caddy
+	redir https://hackeruna.com{uri} permanent
+}
+
+hackeruna.com {
+	import ../precorte/hackeruna*.caddy
+	import seguridad
+	encode zstd gzip
+	root * /srv/hackeruna/web/current
+
+	# URLs antiguas de WordPress: /AAAA/MM/DD/slug/ -> /post/slug
+	@fecha path_regexp fecha ^/[0-9]{4}/[0-9]{2}/[0-9]{2}/(.+?)/?$
+	redir @fecha /post/{re.fecha.1} permanent
+
+	@feed path_regexp feed ^/feed(?:/(.*))?$
+	redir @feed https://backend.hackeruna.com/feed/{re.feed.1} permanent
+
+	# Solo los archivos con hash en el nombre se guardan un año, y solo si existen.
+	@hash {
+		path_regexp -[A-Za-z0-9_-]{8}\.(js|css)$
+		file
+	}
+	@recursos {
+		path *.png *.jpg *.jpeg *.gif *.webp *.svg *.ico *.woff *.woff2 *.ttf *.otf
+		file
+	}
+	# «?» = solo si nadie la puso: Caddy ejecuta al final la regla sin filtro.
+	header ?Cache-Control "no-cache"
+	header @hash Cache-Control "public, max-age=31536000, immutable"
+	header @recursos Cache-Control "public, max-age=86400"
+
+	# Un .js o .css que ya no existe responde 404, nunca index.html.
+	@codigo path *.js *.css
+	handle @codigo {
+		file_server
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+
+	log {
+		output file /var/log/caddy/hackeruna.log
+	}
+}
+
+backend.hackeruna.com {
+	import ../precorte/hackeruna*.caddy
+	import seguridad
+	encode zstd gzip
+
+	@bloqueado path /xmlrpc.php /wp-config.php /readme.html
+	respond @bloqueado 403
+	@php_en_uploads path_regexp (?i)^/wp-content/uploads/.*\.(php|phtml|phar)$
+	respond @php_en_uploads 403
+
+	reverse_proxy 127.0.0.1:8090
+
+	# fail2ban lee este archivo para bloquear ataques a wp-login.php.
+	log {
+		output file /var/log/caddy/hackeruna-backend.log
+	}
+}

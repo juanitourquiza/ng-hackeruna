@@ -265,7 +265,7 @@ describe('ContactComponent', () => {
       const req = httpMock.expectOne('https://backend.hackeruna.com/wp-json/hackeruna/v1/contact');
       
       // Verificar headers (Angular envía JSON por defecto)
-      expect(req.request.headers.get('Content-Type')).toBe('application/json');
+      expect(req.request.detectContentTypeHeader()).toBe('application/json');
       
       req.flush({ status: 'mail_sent' });
       await new Promise(resolve => setTimeout(resolve, 10));

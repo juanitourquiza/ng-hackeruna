@@ -1,0 +1,89 @@
+name: Frontend
+
+# PR: tests y build. Push a main: además despliega al droplet.
+# El despliegue solo corre con la variable de repositorio DEPLOY_ENABLED=true, para poder
+# fusionar esto antes de que exista el servidor.
+#
+# Secretos:  DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS (salida de ssh-keyscan)
+# Variables: DEPLOY_ENABLED, DEPLOY_PRECORTE (true mientras el DNS siga en Cloudways)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run
+      - run: npm run build:prod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser
+          path: dist/hackeruna-frontend/browser
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: hackeruna-production
+      cancel-in-progress: false
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+      PRECORTE: ${{ vars.DEPLOY_PRECORTE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser
+          path: browser
+
+      - name: Preparar SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$HOST" && test -n "$KEY" && test -n "$KNOWN_HOSTS" || { echo "Faltan secretos DEPLOY_*"; exit 1; }
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/id_ed25519
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Subir la versión
+        run: rsync -rlt --delete --exclude .htaccess --chmod=D755,F644 browser/ "$TARGET:/srv/hackeruna/web/releases/$GITHUB_SHA/"
+
+      - name: Activar
+        id: activate
+        run: |
+          # shellcheck disable=SC2029
+          ssh "$TARGET" "bash -s -- activate $GITHUB_SHA" < scripts/activate-release.sh
+
+      - name: Comprobar que se sirve esta versión
+        run: |
+          opts=(-fsS --max-time 20 --retry 5 --retry-delay 3 --retry-all-errors --resolve "hackeruna.com:443:$HOST")
+          if [ "$PRECORTE" = "true" ]; then opts+=(-k); fi
+          main=$(basename browser/main-*.js)
+          curl "${opts[@]}" https://hackeruna.com/ | grep -F "$main" > /dev/null
+          curl "${opts[@]}" -o /dev/null "https://hackeruna.com/$main"
+          curl "${opts[@]}" https://hackeruna.com/portfolio | grep -F "$main" > /dev/null
+
+      - name: Volver a la versión anterior si algo falló
+        if: failure() && steps.activate.outcome == 'success'
+        run: ssh "$TARGET" "bash -s -- rollback" < scripts/activate-release.sh

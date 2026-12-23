@@ -1,6 +1,116 @@
 # Deploy runbook — hackeruna.com
 
-Guía del proceso de despliegue de este proyecto (Angular 22 → Cloudways).
+> **Estado:** producción sigue en Cloudways hasta el corte de DNS. Hasta entonces vale la
+> sección «Cloudways (actual)»; después, solo «Droplet propio».
+
+# Droplet propio (DigitalOcean)
+
+| Pieza | Dónde |
+| --- | --- |
+| Frontend | Caddy sirve `/srv/hackeruna/web/current` → `releases/<sha>` |
+| WordPress | Docker Compose en `/srv/hackeruna/wp`, solo en `127.0.0.1:8090` |
+| Caddy | `/etc/caddy/Caddyfile` + `/etc/caddy/sites/hackeruna.caddy` |
+| Respaldo | `/usr/local/sbin/backup-hackeruna`, diario 08:00 UTC, en `/root/hackeruna-backups` |
+
+## Desplegar
+
+Fusionar a `main`. `.github/workflows/deploy.yml` prueba, compila, sube la versión, la activa y
+comprueba que se sirve; si la comprobación falla, vuelve sola a la anterior.
+
+Volver atrás a mano:
+
+```bash
+ssh root@IP 'runuser -u deploy -- bash -s -- rollback' < scripts/activate-release.sh
+```
+
+Los cambios de `deploy/` (Caddy, compose) no se despliegan solos: repetir el paso 1.
+
+## Migración
+
+### 1. Preparar el servidor
+
+Droplet Ubuntu 24.04 creado con clave SSH y backups activados.
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/hackeruna_ci -N '' -C ci-hackeruna   # clave solo para GitHub
+rsync -a deploy scripts root@IP:/root/hackeruna-setup/
+ssh root@IP "bash /root/hackeruna-setup/scripts/bootstrap-droplet.sh '$(cat ~/.ssh/hackeruna_ci.pub)'"
+```
+
+Antes de cerrar esa sesión, abrir otra para confirmar que se sigue entrando.
+
+### 2. WordPress
+
+En Cloudways, dentro de la aplicación de WordPress (datos de acceso en `wp-config.php`):
+
+```bash
+mysqldump --single-transaction --no-tablespaces -h HOST -u USUARIO -p BASE | gzip > ~/tmp/db.sql.gz
+tar czf ~/tmp/wp-content.tgz -C public_html --exclude=wp-content/cache wp-content
+```
+
+Copiar los dos archivos a `/root/import/` en el droplet y crear `/srv/hackeruna/wp/.env` a partir
+de `compose.env.example` (permisos 600). En `WP_IMAGE`, usar la misma versión de WordPress y de
+PHP que en Cloudways, p. ej. `wordpress:6.8-php8.3-apache`.
+
+```bash
+cd /srv/hackeruna/wp
+tar xzf /root/import/wp-content.tgz
+# Cachés de Cloudways (Breeze, Varnish, Redis) que aquí no existen y romperían la carga.
+rm -f wp-content/advanced-cache.php wp-content/object-cache.php
+chown -R 33:33 wp-content
+docker compose up -d db --wait
+# MariaDB escribe una primera línea que MySQL no entiende; el sed la quita si está.
+gunzip -c /root/import/db.sql.gz | sed '1{/sandbox mode/d;}' \
+  | docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot wordpress'
+docker compose up -d
+```
+
+En `wp-admin`: desactivar Breeze y enviar un correo de prueba con WP Mail SMTP. DigitalOcean
+bloquea los puertos SMTP habituales en cuentas nuevas; si el envío falla, usar un proveedor con API.
+
+### 3. Frontend
+
+En GitHub, secretos: `DEPLOY_HOST` (IP), `DEPLOY_USER` (`deploy`), `DEPLOY_SSH_KEY`
+(`~/.ssh/hackeruna_ci`) y `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 IP`). Variables:
+`DEPLOY_ENABLED=true` y `DEPLOY_PRECORTE=true`. Lanzar el workflow «Frontend» sobre `main`.
+
+### 4. Probar antes del corte
+
+```bash
+curl -k --resolve hackeruna.com:443:IP -I https://hackeruna.com/portfolio
+curl -k --resolve backend.hackeruna.com:443:IP -D - -o /dev/null \
+  'https://backend.hackeruna.com/wp-json/wp/v2/posts?per_page=10&_embed=1'
+```
+
+`X-WP-Total` debe coincidir con el de producción. Referencia de Cloudways (2026-12-22): esa
+consulta tarda 1,5–1,7 s; `/hackeruna/v1/onthisday`, 0,6 s.
+
+### 5. Corte de DNS
+
+1. Un día antes, bajar a 300 s el TTL de los registros A de `@`, `www` y `backend`.
+2. Dejar de publicar, repetir la importación del paso 2 con un volcado nuevo.
+3. Cambiar los tres registros A a la IP nueva. **No tocar los MX** (correo).
+4. Cuando `dig +short hackeruna.com @1.1.1.1` devuelva la IP nueva:
+   ```bash
+   rm /etc/caddy/precorte/hackeruna.caddy && systemctl reload caddy
+   ```
+   En `/srv/hackeruna/wp/.env` vaciar `WP_PRECORTE` y ejecutar `docker compose up -d`: reactiva
+   las tareas programadas y Jetpack.
+5. Borrar la variable `DEPLOY_PRECORTE` en GitHub y comprobar portada, un post, traducción al
+   inglés, contador de vistas y formulario de contacto.
+
+**Volver atrás:** devolver los registros A a la IP de Cloudways. Se pierden los comentarios y
+vistas recibidos en el servidor nuevo desde el corte.
+
+### 6. Cierre (dos semanas después)
+
+- Confirmar que el correo de `hackeruna.com` **no** se paga como complemento de Cloudways: si es
+  así, cancelar la cuenta borraría los buzones.
+- Sacar `dist/` del repo y borrar `.htaccess`, `copy-htaccess.js`, `deploy.sh` y la sección de abajo.
+
+---
+
+# Cloudways (actual)
 
 ## Contexto
 
