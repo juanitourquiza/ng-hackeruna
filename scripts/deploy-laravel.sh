@@ -46,14 +46,17 @@ case "${2:-}" in
     IN="/srv/$SITE/incoming/$SHA"
     NEW="$BASE/releases/$SHA"
     [ "$CURRENT" != "releases/$SHA" ] || { echo "Ya activa: $SHA"; exit 0; }
-    [ -d "$IN" ] || die "no se ha subido $SHA"
+    [ -d "$IN" ] && [ ! -L "$IN" ] || die "no se ha subido $SHA"
     # La versión anterior es la red de seguridad: no se reconstruye, se vuelve a ella con rollback.
     [ "$(cat .previous 2>/dev/null || true)" != "releases/$SHA" ] || die "$SHA es la versión anterior; usar rollback"
     rm -rf -- "$NEW"
-    mkdir "$NEW"
+    # Cerrada hasta quitar enlaces y permisos setuid/setgid: al extraer como root serían de root.
+    mkdir -m 700 "$NEW"
     # Se lee como el usuario que subió y se descartan los enlaces: así no puede apuntar a archivos ajenos.
     runuser -u "deploy-$SITE" -- tar -C "$IN" -cf - . | tar -C "$NEW" --no-same-owner --no-same-permissions -xf -
     find "$NEW" -type l -delete
+    find "$NEW" -perm /6000 -exec chmod a-s {} +
+    chmod 755 "$NEW"
     for F in artisan vendor/autoload.php public/index.php; do [ -f "$NEW/$F" ] || die "falta $F"; done
 
     # Archivos de storage que vienen en el repo: se copian los nuevos y nunca se pisan los del servidor.
