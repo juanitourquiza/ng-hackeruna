@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./hk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="hk"><main>
+<section class="w" style="padding-block: clamp(40px, 6vw, 96px)"><div class="pila"><h1 class="t0">La web se ve bien, pero los buscadores casi no la ven</h1><p class="dek">Revisión de hackeruna.com del 23 de diciembre de 2026: código, respuestas del servidor y seis páginas en trece tamaños de pantalla.</p></div></section>
+<section class="w" style="padding-bottom: clamp(56px, 6vw, 96px)"><div class="g12 regla" style="padding-top: 24px"><div class="c4 pila" style="gap: 14px"><h2 class="t1">Lo urgente</h2><p class="gris">Orden recomendado, por impacto en las visitas.</p></div><div class="c8"><div class="tabla"><table class="tb"><thead><tr><th scope="col" style="width: 28%">Problema</th><th scope="col" style="width: 40%">Evidencia</th><th scope="col" style="width: 32%">Arreglo</th></tr></thead><tbody>
+<tr><th scope="row">Google recibe una página vacía</th><td>Todas las URLs devuelven el mismo HTML de 12.872 bytes. El texto llega después, con JavaScript, que muchos bots de IA no ejecutan</td><td>Generar el HTML de cada página al publicar</td></tr>
+<tr><th scope="row">Cada artículo dice ser la portada</th><td>La etiqueta canonical es https://hackeruna.com/ en las seis páginas revisadas</td><td>Canonical propio por página e idioma</td></tr>
+<tr><th scope="row">El sitemap no lista artículos</th><td>0 de 701</td><td>Generarlo en cada publicación</td></tr>
+<tr><th scope="row">Las páginas que no existen responden 200</th><td>/ruta-que-no-existe devuelve la portada</td><td>Página 404 real</td></tr>
+<tr><th scope="row">Las categorías no funcionan por URL</th><td>/es/category/angular muestra el home sin filtrar</td><td>Página propia por categoría</td></tr>
+<tr><th scope="row">Home, búsqueda y contacto comparten título</th><td>Mismo título de pestaña en búsqueda y contacto</td><td>Título y descripción propios</td></tr>
+<tr><th scope="row">Analytics mide a medias</th><td>Modo de depuración activo en producción. Búsqueda, clic en artículo y scroll están programados pero nunca se envían</td><td>Plan de medición, más abajo</td></tr>
+</tbody></table></div></div></div></section>
+<section class="w" style="padding-bottom: clamp(56px, 6vw, 96px)"><div class="g12 regla" style="padding-top: 24px"><div class="c4 pila" style="gap: 14px"><h2 class="t1">Pantallas</h2><p class="gris">Medido en el home. Ninguna página se desborda en ningún tamaño: es una buena base.</p></div><div class="c8"><div class="tabla"><table class="tb"><thead><tr><th scope="col" style="width: 25%">Dispositivo</th><th scope="col" style="width: 17%">Tamaño</th><th scope="col" style="width: 18%">Cabecera</th><th scope="col" style="width: 20%">Titular</th><th scope="col" style="width: 20%">Línea más larga</th></tr></thead><tbody>
+<tr><th scope="row">Móvil chico</th><td>320×568</td><td><span class="alerta">202 px, 36%</span></td><td>24 px</td><td>~41 caracteres</td></tr>
+<tr><th scope="row">Android</th><td>360×800</td><td><span class="alerta">202 px, 25%</span></td><td>24 px</td><td>~47 caracteres</td></tr>
+<tr><th scope="row">iPhone</th><td>390×844</td><td><span class="alerta">202 px, 24%</span></td><td>24 px</td><td>~51 caracteres</td></tr>
+<tr><th scope="row">iPhone Max</th><td>430×932</td><td><span class="alerta">202 px, 22%</span></td><td>24 px</td><td>~57 caracteres</td></tr>
+<tr><th scope="row">Tablet chica</th><td>600×960</td><td><span class="alerta">202 px, 21%</span></td><td>24 px</td><td>~81 caracteres</td></tr>
+<tr><th scope="row">iPad mini</th><td>768×1024</td><td>95 px, 9%</td><td>36 px</td><td><span class="alerta">~97 caracteres</span></td></tr>
+<tr><th scope="row">iPad Air</th><td>820×1180</td><td>95 px, 8%</td><td>36 px</td><td><span class="alerta">~105 caracteres</span></td></tr>
+<tr><th scope="row">iPad horizontal</th><td>1024×768</td><td>95 px, 12%</td><td>48 px</td><td><span class="alerta">~107 caracteres</span></td></tr>
+<tr><th scope="row">iPad Pro 13</th><td>1024×1366</td><td>95 px, 7%</td><td>48 px</td><td><span class="alerta">~107 caracteres</span></td></tr>
+<tr><th scope="row">Laptop</th><td>1280×800</td><td>95 px, 12%</td><td>48 px</td><td><span class="alerta">~121 caracteres</span></td></tr>
+<tr><th scope="row">Laptop grande</th><td>1440×900</td><td>95 px, 11%</td><td>48 px</td><td><span class="alerta">~121 caracteres</span></td></tr>
+<tr><th scope="row">Desktop</th><td>1920×1080</td><td>95 px, 9%</td><td>48 px</td><td><span class="alerta">~121 caracteres</span></td></tr>
+<tr><th scope="row">Desktop 2K</th><td>2560×1440</td><td>95 px, 7%</td><td>48 px</td><td><span class="alerta">~121 caracteres</span></td></tr>
+</tbody></table></div>
+<ul style="display: grid; gap: 12px; margin-top: 28px"><li><strong>Móvil:</strong> la cabecera ocupa 202 px, hasta un 36% de la pantalla. En el diseño nuevo ocupa 57.</li><li><strong>iPad y laptop:</strong> en búsqueda y sobre mí las líneas pasan de 95 caracteres. El diseño nuevo limita la lectura a 66.</li><li><strong>Desktop grande:</strong> el titular se queda en 48 px desde 1024 hasta 2560. Ahora crece con la pantalla.</li><li><strong>Dedos:</strong> en el home, 35 de 60 enlaces y botones miden menos de 44 px de alto en iPhone.</li></ul><p class="gris" style="margin-top: 16px">La línea más larga es la mayor de las seis páginas. Los caracteres son estimados.</p></div></div></section>
+<section class="w" style="padding-bottom: clamp(56px, 6vw, 96px)"><div class="g12 regla" style="padding-top: 24px"><div class="c4 pila" style="gap: 14px"><h2 class="t1">Contraste</h2><p class="gris">El mínimo de accesibilidad es 4,5:1 para texto normal.</p></div><div class="c8"><div class="tabla"><table class="tb"><thead><tr><th scope="col" style="width: 40%">Dónde</th><th scope="col" style="width: 20%">Tema</th><th scope="col" style="width: 20%">Hoy</th><th scope="col" style="width: 20%">Nuevo</th></tr></thead><tbody>
+<tr><th scope="row">Botones y filtros: blanco sobre cian</th><td>Oscuro</td><td><span class="alerta">1,8:1</span></td><td>10,3:1</td></tr>
+<tr><th scope="row">Botones y filtros: blanco sobre cian</th><td>Claro</td><td><span class="alerta">3,7:1</span></td><td>17,4:1</td></tr>
+<tr><th scope="row">Fechas y vistas</th><td>Claro</td><td><span class="alerta">3,0:1</span></td><td>7,0:1</td></tr>
+<tr><th scope="row">Fechas y vistas</th><td>Oscuro</td><td><span class="alerta">4,4:1</span></td><td>8,7:1</td></tr>
+<tr><th scope="row">Texto en búsqueda</th><td>Oscuro</td><td><span class="alerta">1,0:1, invisible</span></td><td>16,5:1</td></tr>
+</tbody></table></div></div></div></section>
+<section class="w" style="padding-bottom: clamp(56px, 6vw, 96px)"><div class="g12 regla" style="padding-top: 24px"><div class="c4 pila" style="gap: 14px"><h2 class="t1">Identidad</h2><p class="gris">Tres marcas distintas a la vez.</p></div><div class="c8"><ul style="display: grid; gap: 12px; font-size: 19px"><li>El portátil con cerradura, en los datos que lee Google.</li><li>La "H" con degradado morado, en las imágenes de cada noticia.</li><li>El nombre en Inter negrita, en la web.</li></ul><p style="margin-top: 20px">Además, las imágenes de las noticias ya llevan el titular escrito y el home imprime otro encima. La propuesta unifica el logo en la cerradura y muestra cada imagen completa, al lado del titular.</p></div></div></section>
+<section class="w" style="padding-bottom: clamp(56px, 6vw, 96px)"><div class="g12 regla" style="padding-top: 24px"><div class="c4 pila" style="gap: 14px"><h2 class="t1">Rutas</h2><p class="gris">Ninguna URL actual se pierde. Todas existen también en /en.</p></div><div class="c8"><div class="tabla"><table class="tb"><thead><tr><th scope="col" style="width: 34%">Hoy</th><th scope="col" style="width: 38%">Después</th><th scope="col" style="width: 28%">Estado</th></tr></thead><tbody>
+<tr><th scope="row">/</th><td>301 a /es</td><td>Cambia</td></tr>
+<tr><th scope="row">/es</th><td>/es</td><td>Igual</td></tr>
+<tr><th scope="row">/es/post/:slug</th><td>/es/post/:slug</td><td>Igual</td></tr>
+<tr><th scope="row">/post/:slug</th><td>301 a /es/post/:slug</td><td>Cambia</td></tr>
+<tr><th scope="row">/AAAA/MM/DD/:slug</th><td>301 directo a /es/post/:slug</td><td>Un salto menos</td></tr>
+<tr><th scope="row">/es?category=2</th><td>Lleva a /es/category/angular</td><td>Cambia</td></tr>
+<tr><th scope="row">/es/category/:slug</th><td>/es/category/:slug</td><td>Empieza a funcionar</td></tr>
+<tr><th scope="row">/es/portfolio</th><td>/es/portfolio</td><td>Igual</td></tr>
+<tr><th scope="row">No existe</th><td>/es/portfolio/:slug</td><td>Nueva</td></tr>
+<tr><th scope="row">No existe</th><td>/es/services</td><td>Nueva</td></tr>
+<tr><th scope="row">No existe</th><td>/es/book</td><td>Nueva</td></tr>
+<tr><th scope="row">/es/author/:slug</th><td>/es/author/:slug</td><td>Igual</td></tr>
+<tr><th scope="row">/es/about, contact, search</th><td>Sin cambios</td><td>Igual</td></tr>
+<tr><th scope="row">/es/privacy, terms</th><td>Sin cambios</td><td>Igual</td></tr>
+<tr><th scope="row">Cualquier otra</th><td>404 real</td><td>Cambia</td></tr>
+</tbody></table></div></div></div></section>
+<section class="w" style="padding-bottom: clamp(56px, 6vw, 96px)"><div class="g12 regla" style="padding-top: 24px"><div class="c4 pila" style="gap: 14px"><h2 class="t1">Medición</h2><p class="gris">Eventos de Google Analytics 4. Ninguno envía datos personales.</p></div><div class="c8"><div class="tabla"><table class="tb"><thead><tr><th scope="col" style="width: 26%">Evento</th><th scope="col" style="width: 42%">Cuándo</th><th scope="col" style="width: 32%">Para qué</th></tr></thead><tbody>
+<tr><th scope="row">page_view</th><td>Una vez por página, con URL y título correctos</td><td>Visitas fiables</td></tr>
+<tr><th scope="row">generate_lead</th><td>El formulario de contacto se envía bien</td><td>Evento clave: clientes</td></tr>
+<tr><th scope="row">project_click</th><td>Clic hacia un proyecto propio</td><td>Evento clave: promoción</td></tr>
+<tr><th scope="row">book_click</th><td>Clic hacia Leanpub</td><td>Evento clave: libro</td></tr>
+<tr><th scope="row">service_cta</th><td>Clic en "Escribir a Juan" (con la página de servicios)</td><td>Interés comercial</td></tr>
+<tr><th scope="row">select_content</th><td>Clic en una noticia, con su posición</td><td>Qué sección del home funciona</td></tr>
+<tr><th scope="row">search</th><td>Búsqueda y número de resultados</td><td>Temas que faltan</td></tr>
+<tr><th scope="row">scroll_depth</th><td>Al 25, 50, 75 y 90% del artículo</td><td>Lectura real</td></tr>
+<tr><th scope="row">share</th><td>Compartir, con el canal</td><td>Alcance</td></tr>
+</tbody></table></div></div></div></section>
+<section class="w" style="padding-bottom: clamp(56px, 6vw, 96px)"><div class="g12 regla" style="padding-top: 24px"><div class="c4 pila" style="gap: 14px"><h2 class="t1">Buscadores e IA</h2><p class="gris">Lo que hay que hacer para no perder posiciones y ganar respuestas.</p></div><div class="c8"><ol style="display: grid; gap: 14px; font-size: 19px"><li><strong>Antes:</strong> guardar clics, impresiones y páginas indexadas como línea base.</li><li><strong>Al publicar:</strong> enviar el sitemap nuevo e inspeccionar portada, un artículo, una categoría y un caso.</li><li><strong>Cuatro semanas:</strong> revisar indexación, errores 404 y canonical elegido por Google.</li><li><strong>En cada artículo:</strong> un bloque "Lo esencial" y preguntas frecuentes visibles, fáciles de citar por un asistente de IA.</li><li><strong>En inglés:</strong> solo se indexan los artículos traducidos de verdad.</li></ol><p class="gris" style="margin-top: 20px">Google decide cuándo vuelve a rastrear. Ningún cambio garantiza una posición.</p></div></div></section>
+<section class="w" style="padding-bottom: clamp(56px, 6vw, 96px)"><div class="g12 regla" style="padding-top: 24px"><div class="c4 pila" style="gap: 14px"><h2 class="t1">Orden de trabajo</h2></div><div class="c8"><ol style="display: grid; gap: 14px; font-size: 19px"><li><strong>1. Metadatos, categorías y Analytics.</strong> Sin cambios visuales.</li><li><strong>2. HTML por página, sitemap y 404.</strong> Sin cambios visuales.</li><li><strong>3. Sistema de diseño,</strong> cabecera y pie.</li><li><strong>4. Home</strong> con sus efectos.</li><li><strong>5. Artículo, categoría y búsqueda.</strong></li><li><strong>6. Proyectos, casos y servicios.</strong></li><li><strong>7. Sobre mí, libro, contacto y legales.</strong></li></ol></div></div></section>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3000}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cabecera</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./hk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="hk" style="min-height: 0; position: sticky; top: 0; z-index: 20">
+<header class="cab" style="position: relative">
+<div class="w">
+<a class="marca" href="Main.dc.html" aria-label="Hackeruna, inicio"><svg width="26" height="30" viewBox="0 0 100 116" aria-hidden="true"><rect width="100" height="116" fill="#19C3E6"></rect><path d="M50 14a26 26 0 0 1 13 48.5L72 102H28l9-39.500A26 26 0 0 1 50 14z" fill="#0A1216"></path></svg><span>HACKERUNA</span></a>
+<nav class="nav" aria-label="Principal">
+<a class="{{noticias}}" href="Categoria.dc.html">Noticias</a>
+<a class="{{proyectos}}" href="Portafolio.dc.html">Proyectos</a>
+<a class="{{servicios}}" href="Servicios.dc.html">Servicios</a>
+<a class="{{libro}}" href="Libro.dc.html">Libro</a>
+<a class="{{sobre}}" href="SobreMi.dc.html">Sobre mí</a>
+</nav>
+<details class="menu"><summary>Menú</summary><nav aria-label="Principal móvil"><a href="Categoria.dc.html">Noticias</a><a href="Portafolio.dc.html">Proyectos</a><a href="Servicios.dc.html">Servicios</a><a href="Libro.dc.html">Libro</a><a href="SobreMi.dc.html">Sobre mí</a><a href="Contacto.dc.html">Contacto</a><a href="Busqueda.dc.html">Buscar</a><a href="Main.dc.html" lang="en">English</a></nav></details>
+<div class="util">
+<a class="ic" href="Busqueda.dc.html" aria-label="Buscar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"></circle><path d="M15.500 15.500 21 21"></path></svg></a>
+<button class="ic opc" type="button" aria-label="Switch to English">EN</button>
+<button class="ic" type="button" aria-label="Cambiar entre claro y oscuro" onClick="{{tema}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2.400"></circle><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"></path></svg></button>
+</div>
+</div>
+<sc-if value="{{progreso}}" hint-placeholder-val="{{ false }}"><div class="prog" aria-hidden="true"></div></sc-if>
+</header>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"seccion":{"editor":null},"progreso":{"editor":null},"$preview":{"width":1440,"height":65}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.props.seccion;
+    const on = (k) => (s === k ? 'on' : '');
+    return { noticias: on('noticias'), proyectos: on('proyectos'), servicios: on('servicios'), libro: on('libro'), sobre: on('sobre'),
+      progreso: this.props.progreso ?? false,
+      tema: () => document.documentElement.classList.toggle('oscuro') };
+  }
+}
+</script>
+</body>
+</html>

@@ -21,6 +21,7 @@
 - ⚡ **Prerendered pages** — every article, topic, year and project is generated as HTML with `@angular/ssr`; `sitemap.xml` is built from those pages
 - 🆕 **New pages** — services, book, one page per project, archive by year and a real 404
 - 🔎 **SEO / AEO** — per-page canonical, hreflang and structured data, readable without JavaScript
+- 📐 **Brand manual and design reference** — [`docs/marca`](docs/marca/README.md) and [`docs/diseno`](docs/diseno/README.md) (Spanish)
 
 ```bash
 npm run content     # downloads WordPress content once (needed before start or build; --full refreshes translations)

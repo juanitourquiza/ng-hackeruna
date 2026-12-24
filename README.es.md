@@ -22,6 +22,7 @@
 - ⚡ **Páginas generadas**: cada artículo, tema, año y proyecto se genera como HTML con `@angular/ssr`; `sitemap.xml` sale de esas páginas
 - 🆕 **Páginas nuevas**: servicios, libro, una por proyecto, archivo por año y un 404 real
 - 🔎 **SEO / AEO**: canonical, hreflang y datos estructurados por página, legibles sin JavaScript
+- 📐 **Manual de marca y diseño de referencia**: [`docs/marca`](docs/marca/README.md) y [`docs/diseno`](docs/diseno/README.md)
 
 ```bash
 npm run content     # descarga el contenido de WordPress (antes de start o build; --full renueva las traducciones)

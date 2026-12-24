@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Artículo</title>
+<link rel="stylesheet" href="hk.css">
+<style>body{margin:0}</style>
+</head>
+<body>
+
+<div class="hk">
+<div style="position: sticky; top: 0; z-index: 20; display: block">
+
+<div class="hk" style="min-height: 0; position: sticky; top: 0; z-index: 20">
+<header class="cab" style="position: relative">
+<div class="w">
+<a class="marca" href="Main.dc.html" aria-label="Hackeruna, inicio"><svg width="26" height="30" viewBox="0 0 100 116" aria-hidden="true"><rect width="100" height="116" fill="#19C3E6"></rect><path d="M50 14a26 26 0 0 1 13 48.5L72 102H28l9-39.500A26 26 0 0 1 50 14z" fill="#0A1216"></path></svg><span>HACKERUNA</span></a>
+<nav class="nav" aria-label="Principal">
+<a class="on" href="Categoria.dc.html">Noticias</a>
+<a class="" href="Portafolio.dc.html">Proyectos</a>
+<a class="" href="Servicios.dc.html">Servicios</a>
+<a class="" href="Libro.dc.html">Libro</a>
+<a class="" href="SobreMi.dc.html">Sobre mí</a>
+</nav>
+<details class="menu"><summary>Menú</summary><nav aria-label="Principal móvil"><a href="Categoria.dc.html">Noticias</a><a href="Portafolio.dc.html">Proyectos</a><a href="Servicios.dc.html">Servicios</a><a href="Libro.dc.html">Libro</a><a href="SobreMi.dc.html">Sobre mí</a><a href="Contacto.dc.html">Contacto</a><a href="Busqueda.dc.html">Buscar</a><a href="Main.dc.html" lang="en">English</a></nav></details>
+<div class="util">
+<a class="ic" href="Busqueda.dc.html" aria-label="Buscar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"></circle><path d="M15.500 15.500 21 21"></path></svg></a>
+<button class="ic opc" type="button" aria-label="Switch to English">EN</button>
+<button class="ic" type="button" aria-label="Cambiar entre claro y oscuro"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2.400"></circle><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"></path></svg></button>
+</div>
+</div>
+<div class="prog" aria-hidden="true"></div>
+</header>
+</div>
+</div>
+<main>
+<article>
+<header class="w" style="padding-block: clamp(28px, 4vw, 64px) clamp(28px, 3vw, 44px)">
+<div class="pila" style="max-width: 1100px">
+<nav class="meta" aria-label="Migas"><a href="Main.dc.html">Inicio</a><a href="Categoria.dc.html">Inteligencia artificial</a></nav>
+<h1 class="t0">Anthropic lanza Claude Opus 5.6 y Sonnet 5.6: mismo precio, thinking siempre activo y tres cambios que rompen tu API</h1>
+<p class="meta"><span>Por <a href="Autor.dc.html">Juan Urquiza</a></span><time datetime="2026-12-23">23 de diciembre de 2026</time></p>
+</div>
+</header>
+<figure class="w" style="padding-bottom: clamp(28px, 3vw, 48px)"><img src="imagenes/29cba45ee927e84341155a6dbd60f57c.jpg" alt="Portada del artículo sobre Claude Opus 5.6 y Sonnet 5.6" style="display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; object-position: top"></figure>
+<div class="w"><div class="g12 regla" style="padding-top: clamp(28px, 3vw, 48px)">
+<aside class="c3"><nav class="idx" aria-label="En este artículo"><p style="font-weight: 700; padding-bottom: 12px">En este artículo</p><a href="#safeguards">Los safeguards que retrasaron el lanzamiento</a><a href="#cambios">Tres cambios que rompen las integraciones</a><a href="#preguntas">Preguntas frecuentes</a></nav></aside>
+<div class="c7">
+<section style="background: var(--papel2); padding: clamp(20px, 2.4vw, 32px); margin-bottom: 36px" aria-label="Lo esencial"><h2 class="t3" style="margin-bottom: 10px">Lo esencial</h2><p style="font-size: 19px">Los nuevos modelos cuestan lo mismo que los 5.5. Pero el thinking de Sonnet ya no se apaga y structured outputs ya no garantiza el schema: valida el JSON en tu lado antes de migrar.</p></section>
+<div class="lect">
+<p>Anthropic lanzó el 21 de diciembre de 2026 Claude Opus 5.6 y Claude Sonnet 5.6, la nueva generación de sus modelos de bandera para código, análisis y trabajo profesional. La sorpresa no está en la factura: los dos modelos cuestan lo mismo que sus predecesores 5.5 en la API de Claude.</p>
+<p>Los identificadores de la API son <code>claude-opus-5-6</code> y <code>claude-sonnet-5-6</code>. Ambos están disponibles en la app de Claude, Claude Code y la API, además de Amazon Bedrock, Google Cloud y Microsoft Foundry.</p>
+<h2 id="safeguards">Los safeguards que retrasaron el lanzamiento de Opus 5.6</h2>
+<p>El lanzamiento no fue un simple salto de versión. Anthropic reconoce que durante el otoño concluyó que la cobertura de sus protecciones necesitaba mejorar, y retrasó el despliegue hasta que esas medidas alcanzaron un listón más alto.</p>
+<h2 id="cambios">Tres cambios de API que rompen las integraciones con 5.5</h2>
+<p><strong>Thinking siempre activo en Sonnet 5.6.</strong> El razonamiento extendido ya no se puede desactivar. Si tu aplicación usa la opción de saltarse el thinking inicial, hay que pasar <code>thinking.type</code> a <code>adaptive</code> antes de cambiar de modelo.</p>
+<p><strong>Structured outputs ya no garantiza el schema.</strong> Si tu backend asume validación implícita del JSON de salida, añade validación explícita en tu lado antes de migrar.</p>
+<p><strong>Los resúmenes de thinking dejan de llegar en streaming.</strong> Cada resumen llega de golpe en lugar de token a token. Si tu UI los renderiza en tiempo real, su comportamiento cambia sin tocar una línea de frontend.</p>
+</div>
+<section class="faq" id="preguntas" style="margin-top: 56px"><h2 class="t2" style="margin-bottom: 18px">Preguntas frecuentes</h2>
+<details open><summary>¿Cuánto cuesta Claude Opus 5.6?</summary><p>4 dólares por millón de tokens de entrada y 20 por millón de salida. Sonnet 5.6 cuesta 2 y 10.</p></details>
+<details><summary>¿Está Claude Sonnet 5.6 disponible gratis?</summary><p>Sí. Pasa a ser el modelo por defecto también para el plan gratuito.</p></details>
+<details><summary>¿Dónde se pueden usar los modelos Claude 5.6?</summary><p>En la app de Claude, Claude Code, la API, Amazon Bedrock, Google Cloud y Microsoft Foundry.</p></details>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-block: 40px 72px" role="group" aria-label="Compartir"><button class="chip" type="button">Copiar enlace</button><button class="chip" type="button">LinkedIn</button><button class="chip" type="button">WhatsApp</button><button class="chip" type="button">X</button></div>
+</div>
+</div></div>
+</article>
+<section class="cian portal"><div class="w sec"><div class="g12" style="align-items: center"><div class="c6 pila"><p class="sello">Proyecto de Juan</p><h2 class="t1">ShipFrame pone a Claude Code a trabajar en equipo</h2><p class="dek">Agentes especializados que planifican, implementan, revisan y despliegan software.</p><a class="bt" href="CasoShipFrame.dc.html">Leer el caso</a></div><div class="c6"><img src="imagenes/b09ccd15db60e771c78e432a94de2fdb.jpg" alt="Sitio de ShipFrame" style="display: block; width: 100%; height: auto; aspect-ratio: 1280 / 800; object-fit: cover; object-position: top"></div></div></div></section>
+<section class="w sec"><div class="cabsec"><h2 class="t1">Sigue leyendo</h2></div>
+<article class="li fo sube"><time datetime="2026-12-19">19 dic</time><div class="pila" style="gap: 8px"><h3 class="t2"><a href="Articulo.dc.html">Anthropic libera Rattle: el lenguaje tipo Rust que prueba matemáticamente que tu código es correcto</a></h3></div><span class="tema gris">Open source</span><a class="foto" href="Articulo.dc.html" tabindex="-1" aria-hidden="true"><img src="imagenes/6cbb58a596c3e698278b1ab25017629f.jpg" alt="" style="display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; object-position: top"></a></article>
+<article class="li fo sube"><time datetime="2026-12-13">13 dic</time><div class="pila" style="gap: 8px"><h3 class="t2"><a href="Articulo.dc.html">OpenAI lanza GPT-6.3 Astra: audio y vídeo nativos en la API</a></h3></div><span class="tema gris">Inteligencia artificial</span><a class="foto" href="Articulo.dc.html" tabindex="-1" aria-hidden="true"><img src="imagenes/cd43638ed2c6ce4640276aec9cd32e8c.jpg" alt="" style="display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; object-position: top"></a></article>
+<article class="li fo sube"><time datetime="2026-12-11">11 dic</time><div class="pila" style="gap: 8px"><h3 class="t2"><a href="Articulo.dc.html">Proton lanza Lumo Code: el agente de código open source que cifra tus peticiones</a></h3></div><span class="tema gris">Open source</span><a class="foto" href="Articulo.dc.html" tabindex="-1" aria-hidden="true"><img src="imagenes/9b754708cf055e407ad745fd4d8e8fb4.jpg" alt="" style="display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; object-position: top"></a></article>
+</section>
+</main>
+<div style="">
+
+<div class="hk" style="min-height: 0">
+<footer class="pie">
+<div class="w">
+<div class="g12">
+<div class="c6 pila" style="gap: 14px">
+<p class="t2">Tecnología contada por alguien que la construye.</p>
+<p class="gris" style="max-width: 46ch">Hackeruna es la revista técnica de Juan Urquiza, ingeniero de software en Quito, Ecuador.</p>
+</div>
+<nav class="c3 m6" aria-label="Secciones"><a href="Categoria.dc.html">Noticias</a><a href="Portafolio.dc.html">Proyectos</a><a href="Servicios.dc.html">Servicios</a><a href="Libro.dc.html">Libro</a><a href="Contacto.dc.html">Contacto</a></nav>
+<nav class="c3 m6" aria-label="Redes"><a href="https://github.com/juanitourquiza">GitHub</a><a href="https://www.linkedin.com/in/juanitourquiza">LinkedIn</a><a href="https://hackeruna.com/feed/">RSS</a><a href="Legal.dc.html">Privacidad</a><a href="Legal.dc.html">Términos</a></nav>
+</div>
+<p class="gris" style="margin-top: 40px; padding-top: 18px; border-top: 1px solid #2C3D46; font-size: 15px">© 2026 Hackeruna. Todos los derechos reservados.</p>
+</div>
+</footer>
+</div>
+</div>
+</div>
+</body>
+</html>
