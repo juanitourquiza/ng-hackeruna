@@ -13,7 +13,7 @@ const ADSENSE = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?
   imports: [RouterOutlet, HeaderComponent, FooterComponent, TranslocoDirective],
   template: `
     <ng-container *transloco="let t">
-      <a class="saltar" [href]="router.url.split('#')[0] + '#contenido'" (click)="skip($event)">{{ t('nav.skip') }}</a>
+      <a class="saltar" [href]="router.url.split('#')[0] + '#contenido'">{{ t('nav.skip') }}</a>
     </ng-container>
     <app-header />
     @if (loading()) { <div class="barra-carga" aria-hidden="true"></div> }
@@ -46,10 +46,5 @@ export class AppComponent {
         document.head.appendChild(script);
       });
     });
-  }
-
-  protected skip(event: Event): void {
-    event.preventDefault();
-    document.getElementById('contenido')?.focus();
   }
 }
