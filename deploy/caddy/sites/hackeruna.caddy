@@ -53,7 +53,7 @@ hackeruna.com {
 
 	handle {
 		# Una sola dirección por página: con idioma y sin barra final.
-		redir / /es permanent
+		redir / /es{http.request.uri.prefixed_query} permanent
 		@barra path_regexp barra ^(/.+?)/+$
 		redir @barra {re.barra.1}{http.request.uri.prefixed_query} permanent
 		@sin_idioma path_regexp ^/(post|category|author|portfolio|search|about|contact|privacy|terms|services|book|archive)(/|$)
@@ -79,6 +79,7 @@ hackeruna.com {
 	handle_errors 404 {
 		@ingles {
 			path_regexp ^/en(/|$)
+			not path *.js *.css
 			file /en/404/index.html
 		}
 		rewrite @ingles /en/404/index.html
