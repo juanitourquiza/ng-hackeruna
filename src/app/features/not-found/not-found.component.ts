@@ -23,7 +23,7 @@ import { NewsItemComponent } from '../../shared/components/news-item.component';
           @if (failed()) {
             <button class="bt" type="button" (click)="retry()">{{ t('notFound.retry') }}</button>
           } @else {
-            <form role="search" class="filas fin" style="align-items: end" (submit)="search($event, q.value)">
+            <form role="search" [action]="'/' + lang() + '/search'" class="filas fin" style="align-items: end" (submit)="search($event, q.value)">
               <label class="campo" style="flex: 1 1 260px">{{ t('search.label') }}<input #q type="search" name="q"></label>
               <button class="bt" type="submit" style="min-height: 54px">{{ t('search.submit') }}</button>
             </form>
@@ -47,7 +47,7 @@ export class NotFoundComponent {
 
   private router = inject(Router);
   private magazine = inject(MagazineService);
-  private lang = inject(LanguageService).currentLang;
+  protected lang = inject(LanguageService).currentLang;
 
   protected mostRead = toSignal(
     this.magazine.site().pipe(switchMap(({ mostRead }) => this.magazine.toCards(mostRead, this.lang()))),
