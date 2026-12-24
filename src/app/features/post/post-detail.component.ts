@@ -8,10 +8,10 @@ import { map } from 'rxjs';
 import { formatDate } from '../../core/content/text';
 import { projectForArticle } from '../../core/data/projects.data';
 import { SeoService } from '../../core/seo/seo.service';
-import { SITE_URL, SeoLang, pageUrl } from '../../core/seo/site-url';
+import { SeoLang, pageUrl } from '../../core/seo/site-url';
 import { GoogleAnalyticsService } from '../../core/services/google-analytics.service';
 import { LanguageService } from '../../core/services/language.service';
-import { MetaTagsService } from '../../core/services/meta-tags.service';
+import { MetaTagsService, shareImage } from '../../core/services/meta-tags.service';
 import { SchemaService } from '../../core/services/schema.service';
 import { WordpressApiService } from '../../core/services/wordpress-api.service';
 import { GiscusCommentsComponent } from '../../shared/components/giscus-comments/giscus-comments.component';
@@ -113,9 +113,7 @@ export class PostDetailComponent {
       path,
       canonicalLang: article.textLang,
       languages: article.languages,
-      image: article.picture?.src,
-      imageWidth: article.picture?.width,
-      imageHeight: article.picture?.height,
+      ...article.picture?.share,
       type: 'article',
       author: AUTHOR,
       publishedTime: article.date,
@@ -128,7 +126,7 @@ export class PostDetailComponent {
       path,
       wordCount: article.words,
       faqs: article.faqs,
-      image: article.picture?.src ?? `${SITE_URL}/assets/hackeruna.png`,
+      image: article.picture?.src ?? shareImage('hackeruna').image,
       authorName: AUTHOR,
       datePublished: article.date,
       dateModified: article.modified,

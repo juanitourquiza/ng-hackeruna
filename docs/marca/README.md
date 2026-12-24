@@ -77,6 +77,12 @@ Espacios: 4, 8, 12, 20, 28, 44, 72 y 104 px. Esquinas rectas y sin sombras. Zona
 - Fotos de personas y pantallas reales. Sin bancos de imágenes ni robots genéricos.
 - Plantillas de portada de 1200×630: [noticia](../diseno/PortadaNoticia.html), [seguridad](../diseno/PortadaSeguridad.html) y [proyecto](../diseno/PortadaProyecto.html).
 
+### Iconos y vistas previas
+
+`scripts/brand-images.cjs` genera los iconos de la app (`public/icons`), las pantallas de inicio de iPhone y iPad y las imágenes para compartir (`src/assets/share`). Si cambia un dibujo, cambia también el nombre del archivo: WhatsApp y los móviles guardan el anterior.
+
+La imagen de una noticia debe pesar menos de 550 KB; si pesa más, el sitio comparte una versión reducida.
+
 ## Movimiento
 
 Demostración en [`docs/diseno/Movimiento.html`](../diseno/Movimiento.html). Todos los efectos avanzan y retroceden con el scroll.

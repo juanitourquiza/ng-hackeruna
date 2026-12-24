@@ -1,0 +1,80 @@
+{
+  "id": "/es",
+  "name": "Hackeruna",
+  "short_name": "Hackeruna",
+  "description": "Noticias y tutoriales de IA, desarrollo web y seguridad.",
+  "lang": "es",
+  "start_url": "/es",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#19C3E6",
+  "background_color": "#19C3E6",
+  "categories": [
+    "news",
+    "technology"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192-v3.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-v3.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-192-v3.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/maskable-512-v3.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Noticias",
+      "url": "/es/archive",
+      "icons": [
+        {
+          "src": "/icons/icon-192-v3.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Buscar",
+      "url": "/es/search",
+      "icons": [
+        {
+          "src": "/icons/icon-192-v3.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Proyectos",
+      "url": "/es/portfolio",
+      "icons": [
+        {
+          "src": "/icons/icon-192-v3.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    }
+  ]
+}

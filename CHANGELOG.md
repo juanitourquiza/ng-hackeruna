@@ -5,6 +5,16 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-24
+
+### Added
+- App instalable con iconos propios para iPhone y Android, pantalla de inicio en iPhone y iPad, y accesos directos
+- Imágenes de 1200×630 para compartir la marca, el libro, los servicios y el perfil
+
+### Fixed
+- Los artículos con imágenes pesadas comparten una versión ligera, para que WhatsApp muestre la vista previa
+- «Saltar al contenido» y el buscador del 404 funcionan antes de que cargue la app
+
 ## [3.0.0] - 2026-12-23
 
 ### Added

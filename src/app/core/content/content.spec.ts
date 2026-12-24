@@ -41,6 +41,21 @@ describe('Tarjeta de noticia', () => {
     expect(toCard(POST, 'es').picture?.srcset).toBe('https://x/300.png 300w, https://x/full.png 1200w');
   });
 
+  it('comparte la versión más grande que admite WhatsApp', () => {
+    const share = (details: object, source_url = 'https://x/full.png') => toCard({
+      ...POST, _embedded: { 'wp:featuredmedia': [{ source_url, media_details: details }] }
+    } as unknown as WpPost, 'es').picture?.share?.image;
+    const large = { width: 1024, height: 538, source_url: 'https://x/1024.png' };
+    const sizes = { large: { ...large, filesize: 40_000 }, medium_large: { ...large, width: 768, filesize: 30_000, source_url: 'https://x/768.png' } };
+
+    expect(share({ width: 1200, height: 630, filesize: 90_000, sizes })).toBe('https://x/full.png');
+    expect(share({ width: 1200, height: 630, filesize: 3_000_000, sizes })).toBe('https://x/1024.png');
+    expect(share({ width: 1200, height: 630, filesize: 3_000_000, sizes: { ...sizes, large: { ...large, filesize: 700_000 } } })).toBe('https://x/768.png');
+    expect(share({ width: 2380, height: 1194, sizes: { large } })).toBe('https://x/1024.png');
+    expect(share({ width: 261, height: 285, sizes: {} })).toBeUndefined();
+    expect(share({ width: 1200, height: 630, sizes: {} }, 'https://x/full.avif')).toBeUndefined();
+  });
+
   it('con titular en inglés no deja el resumen en español', () => {
     const card = toCard(POST, 'en', { git: { title: 'Git, fast' } });
     expect([card.title, card.excerpt]).toEqual(['Git, fast', '']);
