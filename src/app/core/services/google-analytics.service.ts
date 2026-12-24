@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { splitUrl } from '../seo/site-url';
 import { MetaTagsService } from './meta-tags.service';
@@ -23,6 +24,7 @@ declare global {
 export class GoogleAnalyticsService {
   private router = inject(Router);
   private meta = inject(MetaTagsService);
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private pendingUrl: string | null = null;
   private pendingTimer?: ReturnType<typeof setTimeout>;
@@ -33,7 +35,7 @@ export class GoogleAnalyticsService {
    * Llamar en AppComponent
    */
   init(): void {
-    this.trackPageViews();
+    if (this.isBrowser) this.trackPageViews();
   }
 
   /**
@@ -204,7 +206,7 @@ export class GoogleAnalyticsService {
   /**
    * Rastrear clic hacia un proyecto propio
    */
-  trackProjectClick(project: string, destination: 'demo' | 'code', location: string): void {
+  trackProjectClick(project: string, destination: 'demo' | 'code' | 'case', location: string): void {
     this.event('project_click', { project_name: project, destination, location });
   }
 

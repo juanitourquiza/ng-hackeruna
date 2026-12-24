@@ -1,22 +1,20 @@
 <!doctype html>
-<html lang="es" class="light">
+<html lang="es">
 
 <head>
   <meta charset="utf-8">
-  <title>Hackeruna — Juan Urquiza | Desarrollo AI-Native, Web y Blockchain</title>
+  <title>Hackeruna: noticias de tecnología, IA y desarrollo web</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description"
     content="Blog y portafolio de Juan Urquiza: desarrollo AI-native (MCP, LLM), web full-stack (Angular, Laravel, Symfony), blockchain y ciberseguridad. Tutoriales, proyectos y análisis técnicos.">
   <meta name="author" content="Juan Urquiza">
-  <meta name="keywords"
-    content="Juan Urquiza, Hackeruna, desarrollo AI-native, MCP, Model Context Protocol, Angular, Laravel, Symfony, blockchain, Solidity, ciberseguridad, pentesting, Pulsai, desarrollo web, Ecuador">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <!-- canonical, hreflang y og:url los pone MetaTagsService en cada página: este HTML es común a todas. -->
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Hackeruna — Juan Urquiza | Desarrollo AI-Native, Web y Blockchain">
+  <meta property="og:title" content="Hackeruna: noticias de tecnología, IA y desarrollo web">
   <meta property="og:description" content="Blog y portafolio de Juan Urquiza: desarrollo AI-native (MCP, LLM), web full-stack, blockchain y ciberseguridad.">
   <meta property="og:image" content="https://hackeruna.com/assets/hackeruna.png">
   <meta property="og:site_name" content="Hackeruna">
@@ -27,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@hackeruna">
   <meta name="twitter:creator" content="@hackeruna">
-  <meta name="twitter:title" content="Hackeruna — Juan Urquiza | Desarrollo AI-Native, Web y Blockchain">
+  <meta name="twitter:title" content="Hackeruna: noticias de tecnología, IA y desarrollo web">
   <meta name="twitter:description" content="Blog y portafolio de Juan Urquiza: desarrollo AI-native (MCP, LLM), web full-stack, blockchain y ciberseguridad.">
   <meta name="twitter:image" content="https://hackeruna.com/assets/hackeruna.png">
 
@@ -49,9 +47,9 @@
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
     img-src 'self' data: https: http:;
-    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://giscus.app https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.googleadservices.com https://*.googletagservices.com https://*.doubleclick.net https://www.googletagmanager.com https://*.google-analytics.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.youtube.com https://s.ytimg.com https://*.adtrafficquality.google https://region1.google-analytics.com https://region1.analytics.google.com https://fundingchoicesmessages.google.com https://*.google.com;
-    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://adservice.google.com https://giscus.app;
-    font-src 'self' https://fonts.gstatic.com;
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://giscus.app https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.googleadservices.com https://*.googletagservices.com https://*.doubleclick.net https://www.googletagmanager.com https://*.google-analytics.com https://adservice.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.youtube.com https://s.ytimg.com https://*.adtrafficquality.google https://region1.google-analytics.com https://region1.analytics.google.com https://fundingchoicesmessages.google.com https://*.google.com https://www.gstatic.com;
+    style-src 'self' 'unsafe-inline' https://adservice.google.com https://giscus.app;
+    font-src 'self' data:;
     connect-src 'self' https://giscus.app https://backend.hackeruna.com https://*.google-analytics.com https://*.analytics.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.googleadservices.com https://*.googletagservices.com https://csi.gstatic.com https://*.doubleclick.net https://*.g.doubleclick.net https://*.googletagmanager.com https://www.youtube.com https://*.adtrafficquality.google https://region1.google-analytics.com https://region1.analytics.google.com https://api.github.com https://avatars.githubusercontent.com wss://giscus.app;
     frame-src 'self' https://giscus.app https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.dailymotion.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.adtrafficquality.google https://www.google.com;
     media-src 'self' https: data: blob:;
@@ -60,14 +58,7 @@
 
   <!-- Resource Hints para mejorar velocidad -->
   <link rel="preconnect" href="https://backend.hackeruna.com" crossorigin>
-  <link rel="dns-prefetch" href="https://backend.hackeruna.com">
-  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
-  <link rel="dns-prefetch" href="https://i.stack.imgur.com">
-  <link rel="dns-prefetch" href="https://imgur.com">
-  <link rel="dns-prefetch" href="https://www.youtube.com">
-  <link rel="dns-prefetch" href="https://player.vimeo.com">
 
   <!-- Favicons -->
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -81,28 +72,16 @@
   <!-- RSS Feed -->
   <link rel="alternate" type="application/rss+xml" title="Hackeruna RSS Feed" href="https://hackeruna.com/feed/">
 
-  <!-- Google Fonts optimizadas -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto+Mono:wght@400;700&display=swap"
-    rel="stylesheet" media="print" onload="this.media='all'">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" rel="stylesheet"
-    media="print" onload="this.media='all'">
-  <noscript>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Roboto+Mono:wght@400;700&display=swap"
-      rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" rel="stylesheet">
-  </noscript>
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7207443809240873"
-    crossorigin="anonymous"></script>
+  <!-- El script de anuncios lo carga AppComponent cuando la página ya está lista. -->
+  <meta name="google-adsense-account" content="ca-pub-7207443809240873">
 
-  <!-- Theme color (dark-tech) -->
-  <meta name="theme-color" content="#0a0e14" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#19C3E6">
+  <script>
+    // Tema elegido, antes de pintar.
+    try { if (localStorage.getItem('hackeruna-theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+  </script>
 
   <!-- JSON-LD estructurado (SEO / AEO / GEO) -->
   <script type="application/ld+json">
@@ -129,7 +108,7 @@
         "name": "Juan Urquiza",
         "alternateName": "Juan Carlos Urquiza Suárez",
         "url": "https://hackeruna.com/",
-        "image": "https://hackeruna.com/assets/hackeruna.png",
+        "image": "https://hackeruna.com/assets/juan-urquiza.jpg",
         "jobTitle": "Software Engineer · AI-Native Developer",
         "email": "j@hackeruna.com",
         "address": { "@type": "PostalAddress", "addressLocality": "Quito", "addressCountry": "EC" },
@@ -156,8 +135,7 @@
 
 </head>
 
-<body
-  class="font-sans bg-background-light dark:bg-background-dark text-text-light-primary dark:text-dark-primary transition-colors duration-300">
+<body>
   <app-root></app-root>
 
 </body>

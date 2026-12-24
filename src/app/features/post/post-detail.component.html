@@ -1,199 +1,82 @@
-<main class="py-10 lg:py-14">
-
-  @if (loading()) {
-  <app-skeleton-loader type="post-detail"></app-skeleton-loader>
-  }
-
-  @if (error()) {
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div
-      class="bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-200 px-4 py-3 rounded mb-8">
-      {{ error() }}
-      <div class="mt-4">
-        <a [routerLink]="['/', currentLang]" class="text-primary hover:underline">
-          Volver al inicio
-        </a>
-      </div>
-    </div>
-  </div>
-  }
-
-  @if (post() && !loading()) {
-  <article>
-    <!-- Header editorial -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="article-grid">
-        <div class="hidden xl:block" aria-hidden="true"></div>
-
-        <header class="article-column">
-          <!-- Breadcrumb -->
-          <nav class="mb-6 text-sm">
-            <a [routerLink]="['/', currentLang]" class="no-underline hover:underline transition-all"
-              style="color: var(--text-secondary);">
-              Inicio
-            </a>
-            @if (categories.length > 0) {
-            <span class="mx-2" style="color: var(--text-tertiary);">/</span>
-            @for (category of categories; track category.id; let isLast = $last) {
-            <span style="color: var(--text-tertiary);">
-              {{ category.name }}@if (!isLast) {<span>, </span>}
-            </span>
-            }
-            }
+<ng-container *transloco="let t">
+  @if (article(); as a) {
+    <article [attr.lang]="a.textLang">
+      <header class="w" style="padding-block: clamp(28px, 4vw, 64px) clamp(28px, 3vw, 44px)">
+        <div class="pila" style="max-width: 1100px">
+          <nav class="meta" [attr.aria-label]="t('nav.breadcrumb')">
+            <a [routerLink]="['/', lang()]">{{ t('nav.home') }}</a>
+            @if (a.topics[0]; as topic) { <a [routerLink]="['/', lang(), 'category', topic.slug]">{{ topic.name }}</a> }
           </nav>
-
-          <!-- Category Badges -->
-          <div class="mb-5 flex flex-wrap gap-2">
-            @for (category of categories; track category.id) {
-            <a [routerLink]="['/', currentLang, 'category', category.slug]"
-              class="text-xs font-mono uppercase tracking-wider py-1.5 px-4 inline-block rounded hover:opacity-80 transition-opacity cursor-pointer"
-              style="background-color: var(--accent-blue); color: #ffffff !important; text-decoration: none !important;"
-              [title]="'Ver todos los posts de ' + category.name">
-              {{ category.name }}
-            </a>
-            }
-          </div>
-
-          <!-- Title -->
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.12] tracking-tight mb-5"
-            style="color: var(--text-primary);">
-            {{ displayTitle() }}
-          </h1>
-
-          <!-- Meta Information -->
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm" style="color: var(--text-tertiary);">
-            <span class="flex items-center">
-              <span class="material-symbols-outlined text-base mr-2">calendar_today</span>
-              <time [attr.datetime]="post()!.date">{{ formatDate(post()!.date) }}</time>
-            </span>
-            <span class="flex items-center">
-              <span class="material-symbols-outlined text-base mr-2">visibility</span>
-              <span>{{ formatViews(postViews) }} vistas</span>
-            </span>
-            <span class="flex items-center">
-              <span class="material-symbols-outlined text-base mr-2">person</span>
-              <span>{{ authorName }}</span>
-            </span>
-          </div>
-        </header>
-
-        <div class="hidden lg:block" aria-hidden="true"></div>
-      </div>
-    </div>
-
-    <!-- Featured Image full-bleed, respetando la proporción original -->
-    <figure class="w-full mt-8 lg:mt-10">
-      <img [src]="featuredImage" [alt]="displayTitle()"
-        class="block w-full h-auto max-h-[85vh] object-contain mx-auto"
-        style="background-color: var(--bg-secondary);" loading="eager" fetchpriority="high" decoding="async" />
-    </figure>
-
-    <!-- Cuerpo y rieles -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="article-grid">
-        <!-- Riel vertical de compartir (Wired) -->
-        <aside class="hidden xl:block">
-          <app-article-share-rail [url]="shareUrl" [title]="displayTitle()"
-            [description]="post()!.excerpt.rendered || ''"></app-article-share-rail>
-        </aside>
-
-        <!-- Columna de lectura -->
-        <div class="article-column pt-10 lg:pt-12">
-          <!-- Content -->
-          <div class="prose prose-lg xl:prose-xl max-w-none" style="color: var(--text-primary);"
-            [innerHTML]="safeContent()" [appReadDepth]="post()!.slug"></div>
-
-          <!-- Social Share -->
-          <app-social-share [url]="shareUrl" [title]="displayTitle()"
-            [description]="post()!.excerpt.rendered || ''"></app-social-share>
-
-          <!-- Comments Section -->
-          <div class="mt-12 pt-8" style="border-top: 1px solid var(--border-color);">
-            <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">
-              💬 Comentarios
-            </h2>
-            <p class="text-sm mb-6" style="color: var(--text-secondary);">
-              Comparte tus ideas, preguntas o sugerencias. Los comentarios se gestionan a través de GitHub Discussions.
+          <h1 class="t0 titular">{{ a.title }}</h1>
+          @if (a.description) { <p class="dek">{{ a.description }}</p> }
+          <p class="meta">
+            <span>{{ t('post.by') }} <a [routerLink]="['/', lang(), 'author', 'juan']" rel="author">Juan Urquiza</a></span>
+            <time [attr.datetime]="a.date">{{ formatDate(a.date, lang(), 'long') }}</time>
+            @if (a.modified.slice(0, 10) > a.date.slice(0, 10)) { <span>{{ t('post.updated', { date: formatDate(a.modified, lang(), 'long') }) }}</span> }
+            <span>{{ t('post.minutes', { n: a.minutes }) }}</span>
+          </p>
+          @if (lang() === 'en') {
+            <p class="gris">
+              @if (a.textLang === 'en') {
+                {{ t('post.translated') }} <a class="enlace" [routerLink]="['/es/post', a.slug]" hreflang="es">{{ t('post.original') }}</a>
+              } @else { {{ t('post.untranslated') }} }
             </p>
-            @defer (on viewport; prefetch on idle) {
-            <app-giscus-comments></app-giscus-comments>
-            } @placeholder {
-            <div class="h-32 bg-gray-200 dark:bg-gray-700 animate-pulse rounded"></div>
-            }
-          </div>
-
-          <!-- Back to Home -->
-          <div class="mt-12 pt-8" style="border-top: 1px solid var(--border-color);">
-            <a [routerLink]="['/', currentLang]"
-              class="inline-flex items-center font-semibold hover:underline transition-all" style="color: var(--accent-blue);">
-              <span class="material-symbols-outlined mr-2">arrow_back</span>
-              Volver al inicio
-            </a>
+          }
+        </div>
+      </header>
+      @if (a.picture; as picture) {
+        <figure class="w" style="padding-bottom: clamp(28px, 3vw, 48px)">
+          <app-picture class="foto" [picture]="picture" [alt]="picture.alt || a.title" [priority]="true" [natural]="true" sizes="(max-width: 1440px) 92vw, 1328px" />
+        </figure>
+      }
+      <div class="w">
+        <div class="g12 regla" style="padding-top: clamp(28px, 3vw, 48px)">
+          @if (a.toc.length > 1) {
+            <aside class="c3">
+              <nav class="idx" [attr.aria-label]="t('post.inThis')">
+                <p style="font-weight: 700; padding-bottom: 12px">{{ t('post.inThis') }}</p>
+                @for (item of a.toc; track item.id) { <a [routerLink]="[]" [fragment]="item.id">{{ item.label }}</a> }
+              </nav>
+            </aside>
+          }
+          <div class="c7" [class.solo]="a.toc.length <= 1">
+            <div class="lect" [innerHTML]="html()" [appReadDepth]="a.slug" (click)="onContentClick($event)"></div>
+            <div class="chips compartir" role="group" [attr.aria-label]="t('post.share')">
+              <button class="chip" type="button" (click)="copy()"><span aria-live="polite">{{ t(copied() ? 'post.copied' : 'post.copy') }}</span></button>
+              @for (network of share(); track network.name) {
+                <a class="chip" [href]="network.href" target="_blank" rel="noopener noreferrer" (click)="analytics.trackShare(network.name, 'article', url())">{{ network.name }}</a>
+              }
+            </div>
           </div>
         </div>
-
-        <!-- Barra lateral sticky -->
-        <aside class="hidden lg:block">
-          <div class="sticky top-24 space-y-6">
-            <!-- Autor -->
-            <div class="rounded-lg p-5" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color);">
-              <p class="text-xs font-mono uppercase tracking-widest mb-4" style="color: var(--accent-blue);">
-                Escrito por
-              </p>
-              <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-bold"
-                  style="background: rgba(34, 211, 238, 0.12); color: var(--accent-blue);">
-                  {{ authorInitials }}
-                </div>
-                <div>
-                  <p class="font-semibold leading-tight" style="color: var(--text-primary);">{{ authorName }}</p>
-                  <p class="text-xs" style="color: var(--text-tertiary);">Fundador de Hackeruna</p>
-                </div>
-              </div>
-              <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono pt-4"
-                style="border-top: 1px solid var(--border-color); color: var(--text-tertiary);">
-                <span>{{ formatDate(post()!.date) }}</span>
-                <span>{{ formatViews(postViews) }} vistas</span>
-              </div>
-              <a [routerLink]="['/', currentLang, 'about']"
-                class="mt-4 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
-                style="color: var(--accent-blue);">
-                Sobre mí <span class="material-symbols-outlined text-sm">arrow_forward</span>
-              </a>
-            </div>
-
-            <!-- Más leídas -->
-            @if (mostRead().length > 0) {
-            <div class="rounded-lg p-5" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color);">
-              <h3 class="text-xs font-mono uppercase tracking-widest pb-2 mb-4"
-                style="color: var(--text-primary); border-bottom: 2px solid var(--accent-blue);">
-                Más leídas
-              </h3>
-              <div class="space-y-4">
-                @for (related of mostRead(); let i = $index; track related.id) {
-                <a [routerLink]="['/', currentLang, 'post', related.slug]" class="group flex items-start gap-3">
-                  <span class="text-lg font-mono font-bold leading-none" style="color: var(--accent-blue);">
-                    {{ (i + 1).toString().padStart(2, '0') }}
-                  </span>
-                  <h4 class="text-sm font-semibold leading-snug group-hover:underline"
-                    style="color: var(--text-primary);">
-                    {{ stripHtml(related.title.rendered) }}
-                  </h4>
-                </a>
-                }
-              </div>
-            </div>
-            }
-          </div>
-        </aside>
       </div>
-    </div>
+    </article>
 
-    <!-- Related Posts -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <app-related-posts [currentPostId]="post()!.id"
-        [categoryId]="post()?._embedded?.['wp:term']?.[0]?.[0]?.id"></app-related-posts>
-    </div>
-  </article>
+    @let p = project();
+    <section class="cian portal">
+      <div class="w sec"><div class="g12 medio">
+        <div class="c6 pila">
+          <p class="sello">{{ t('label.project') }}</p>
+          <h2 class="t1">{{ p.own[lang()].headline }}</h2>
+          <p class="dek">{{ p[lang()].description }}</p>
+          <a class="bt" [routerLink]="['/', lang(), 'portfolio', p.slug]" (click)="analytics.trackProjectClick(p.title, 'case', 'article')">{{ t('home.readCase') }}</a>
+        </div>
+        <img class="c6 captura" [src]="p.own.image" [alt]="t('case.screenshot', { name: p.title })" width="1280" height="800" loading="lazy">
+      </div></div>
+    </section>
+
+    @if (a.related.length) {
+      <section class="w sec">
+        <div class="cabsec"><h2 class="t1">{{ t('post.next') }}</h2></div>
+        @for (card of a.related; track card.id) { <article [appNews]="card"></article> }
+      </section>
+    }
+
+    <section class="w cierre">
+      <div class="regla cabsec"><h2 class="t2">{{ t('post.comments') }}</h2><p class="gris">{{ t('post.commentsNote') }}</p></div>
+      @defer (on viewport) { <app-giscus-comments /> } @placeholder { <div style="min-height: 300px"></div> }
+    </section>
+  } @else {
+    <app-not-found [failed]="result() === 'error'" />
   }
-</main>
+</ng-container>

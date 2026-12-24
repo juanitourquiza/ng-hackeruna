@@ -1,6 +1,6 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, Routes, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, Routes, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -19,6 +19,7 @@ class StubPage {}
 function withStubs(source: Routes): Routes {
   return source.map(route => ({
     ...route,
+    resolve: undefined,
     ...(route.loadComponent ? { loadComponent: () => StubPage } : {}),
     ...(route.children ? { children: withStubs(route.children) } : {})
   }));
@@ -79,9 +80,18 @@ describe('Rutas, metadatos y page_view', () => {
     expect(router.url).toBe('/es/contact');
   });
 
-  it('una ruta desconocida no se interpreta como idioma', async () => {
+  it('una ruta desconocida conserva su dirección: no se convierte en el home', async () => {
     await go('/ruta-que-no-existe');
-    expect(router.url).toBe('/es');
+    expect(router.url).toBe('/ruta-que-no-existe');
+    await go('/es/ruta-que-no-existe');
+    expect(router.url).toBe('/es/ruta-que-no-existe');
+  });
+
+  it('solo existen los casos de proyectos reales', async () => {
+    await go('/es/portfolio/pulsai');
+    expect(harness.routeDebugElement?.injector.get(ActivatedRoute).snapshot.routeConfig?.path).toBe('portfolio/:slug');
+    await go('/es/portfolio/no-existe');
+    expect(harness.routeDebugElement?.injector.get(ActivatedRoute).snapshot.routeConfig?.path).toBe('**');
   });
 
   it('cada página tiene su propio canonical, con idioma', async () => {

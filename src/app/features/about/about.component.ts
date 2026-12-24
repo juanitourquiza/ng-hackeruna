@@ -1,272 +1,93 @@
 import { Component, effect, inject } from '@angular/core';
-
 import { RouterLink } from '@angular/router';
-import { TranslocoModule } from '@jsverse/transloco';
-import { SchemaService } from '../../core/services/schema.service';
-import { GoogleAnalyticsService } from '../../core/services/google-analytics.service';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { SeoService } from '../../core/seo/seo.service';
-import { SeoLang, pageUrl } from '../../core/seo/site-url';
+import { SITE_URL, pageUrl } from '../../core/seo/site-url';
 import { LanguageService } from '../../core/services/language.service';
+import { SchemaService } from '../../core/services/schema.service';
 
 @Component({
   selector: 'app-about',
-  standalone: true,
-  imports: [RouterLink, TranslocoModule],
+  imports: [RouterLink, TranslocoDirective],
+  styles: `.retrato{display:block;width:100%;height:auto;aspect-ratio:4/5;max-height:620px;object-fit:cover;object-position:50% 45%}`,
   template: `
-    <main class="py-12 lg:py-20" *transloco="let t">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        <!-- Header -->
-        <div class="text-center max-w-4xl mx-auto mb-14">
-          <p class="text-xs font-mono uppercase tracking-widest mb-3" style="color: var(--accent-blue);">
-            // about
-          </p>
-          <h1 class="text-4xl lg:text-6xl font-bold tracking-tight mb-4" style="color: var(--text-primary);">
-            {{ t('about.title') }}
-          </h1>
-          <p class="text-xl lg:text-2xl" style="color: var(--text-secondary);">
-            Juan Urquiza — {{ t('about.subtitle') }}
-          </p>
-          <p class="text-sm font-mono mt-3" style="color: var(--text-tertiary);">
-            {{ t('about.roleLine') }}
+    <ng-container *transloco="let t">
+      <section class="w entrada"><div class="g12 fin">
+        <div class="c7 pila">
+          <h1 class="t0">{{ t('about.title') }}</h1>
+          <p class="dek">{{ t('about.dek') }}</p>
+          <div class="filas">
+            <a class="bt" [routerLink]="['/', lang(), 'contact']">{{ t('about.write') }}</a>
+            <a class="bt linea" [routerLink]="['/', lang(), 'portfolio']">{{ t('about.projects') }}</a>
+          </div>
+          <p class="meta">
+            <a href="https://github.com/juanitourquiza" target="_blank" rel="me noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/juanitourquiza" target="_blank" rel="me noopener">LinkedIn</a>
+            <a href="https://juanitourquiza.github.io" target="_blank" rel="me noopener">juanitourquiza.github.io</a>
           </p>
         </div>
-
-        <!-- Profile Section -->
-        <div class="mb-16">
-          <div class="rounded-2xl p-8 lg:p-12 xl:p-16 text-white relative overflow-hidden"
-               style="background: linear-gradient(135deg, #0a0e14 0%, #16223a 55%, #0f2f3d 100%);">
-            <span class="material-symbols-outlined absolute -right-6 -bottom-8 text-[12rem] leading-none opacity-10">terminal</span>
-            <div class="flex flex-col md:flex-row items-center gap-8 lg:gap-12 relative">
-              <div class="flex-shrink-0">
-                <div class="w-32 h-32 lg:w-44 lg:h-44 rounded-full flex items-center justify-center text-6xl lg:text-7xl font-bold"
-                     style="background: rgba(34,211,238,0.12); border: 2px solid rgba(34,211,238,0.4); color: #22d3ee;">
-                  JU
-                </div>
-              </div>
-              <div class="flex-1 text-center md:text-left">
-                <h2 class="text-3xl lg:text-4xl font-bold mb-4">Juan Urquiza</h2>
-                <p class="text-lg lg:text-xl max-w-3xl mb-6 opacity-90">
-                  {{ t('about.profileDescription') }}
-                </p>
-                <div class="flex flex-wrap gap-3 justify-center md:justify-start">
-                  <a href="https://github.com/juanitourquiza" target="_blank" rel="noopener noreferrer"
-                     class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                    GitHub
-                  </a>
-                  <a href="https://www.linkedin.com/in/juanitourquiza" target="_blank" rel="noopener noreferrer"
-                     class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                    LinkedIn
-                  </a>
-                  <a href="https://juanitourquiza.github.io" target="_blank" rel="noopener noreferrer"
-                     class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors">
-                    <span class="material-symbols-outlined text-xl">language</span>
-                    {{ t('about.portfolio') }}
-                  </a>
-                  <a href="mailto:j@hackeruna.com"
-                     class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors">
-                    <span class="material-symbols-outlined text-xl">email</span>
-                    Email
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Stats -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6 mb-16">
-          @for (s of stats; track s.label) {
-          <div class="text-center p-6 rounded-xl" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color);">
-            <div class="text-4xl lg:text-5xl font-bold mb-1" style="color: var(--accent-blue);">{{ s.value }}</div>
-            <div class="text-xs lg:text-sm" style="color: var(--text-secondary);">{{ t(s.label) }}</div>
-          </div>
-          }
-        </div>
-
-        <!-- Experience / Specialization -->
-        <div class="mb-16">
-          <h2 class="text-3xl lg:text-4xl font-bold mb-8" style="color: var(--text-primary);">
-            {{ t('about.experience.title') }}
-          </h2>
-          <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
-            @for (c of specializations; track c.key) {
-            <div class="p-6 lg:p-8 rounded-xl" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color);">
-              <div class="flex items-center gap-3 mb-4">
-                <span class="material-symbols-outlined text-3xl" [style.color]="c.accent">{{ c.icon }}</span>
-                <h3 class="text-xl lg:text-2xl font-bold" style="color: var(--text-primary);">
-                  {{ t('about.experience.' + c.key + '.title') }}
-                </h3>
-              </div>
-              <p class="text-base lg:text-lg" style="color: var(--text-secondary);">
-                {{ t('about.experience.' + c.key + '.description') }}
-              </p>
-            </div>
-            }
-          </div>
-        </div>
-
-        <!-- Professional Timeline -->
-        <div class="max-w-4xl mb-16">
-          <h2 class="text-3xl lg:text-4xl font-bold mb-8" style="color: var(--text-primary);">
-            {{ t('about.experienceTimeline') }}
-          </h2>
-          <ol class="relative border-s-2 ms-3" style="border-color: var(--border-color);">
-            @for (e of t('about.timeline'); track e.period) {
-            <li class="mb-8 ms-6">
-              <span class="absolute -start-2.5 flex items-center justify-center w-5 h-5 rounded-full"
-                    style="background-color: var(--accent-blue);"></span>
-              <p class="text-xs font-mono mb-1" style="color: var(--accent-blue);">{{ e.period }}</p>
-              <h3 class="text-lg lg:text-xl font-semibold" style="color: var(--text-primary);">{{ e.role }} · <span style="color: var(--text-secondary);">{{ e.org }}</span></h3>
-              <p class="text-sm lg:text-base mt-1" style="color: var(--text-secondary);">{{ e.detail }}</p>
-            </li>
-            }
-          </ol>
-        </div>
-
-        <!-- Book -->
-        <div class="mb-16">
-          <div class="rounded-2xl p-8 lg:p-12 flex flex-col md:flex-row items-center gap-6 lg:gap-10"
-               style="background-color: var(--bg-secondary); border: 1px solid var(--border-color);">
-            <div class="flex items-center justify-center w-20 h-20 lg:w-24 lg:h-24 rounded-xl shrink-0"
-                 style="background: rgba(168,85,247,0.12); color: #a855f7;">
-              <span class="material-symbols-outlined text-4xl">menu_book</span>
-            </div>
-            <div class="flex-1 text-center md:text-left">
-              <p class="text-xs font-mono uppercase tracking-widest mb-1" style="color: #a855f7;">{{ t('about.book.label') }}</p>
-              <h3 class="text-xl lg:text-2xl font-bold mb-2" style="color: var(--text-primary);">{{ t('about.book.title') }}</h3>
-              <p class="text-sm lg:text-base max-w-3xl mb-3" style="color: var(--text-secondary);">{{ t('about.book.description') }}</p>
-              <a href="https://leanpub.com/u/juanitourquiza" (click)="analytics.trackBookClick('about')" target="_blank" rel="noopener noreferrer"
-                 class="inline-flex items-center gap-1 text-sm font-medium hover:underline" style="color: var(--accent-blue);">
-                <span class="material-symbols-outlined text-base">open_in_new</span>{{ t('about.book.cta') }}
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tech Stack -->
-        <div class="mb-16">
-          <h2 class="text-3xl lg:text-4xl font-bold mb-6" style="color: var(--text-primary);">
-            {{ t('about.techStack') }}
-          </h2>
-          <div class="flex flex-wrap gap-2.5">
-            @for (tech of technologies; track tech) {
-              <span class="px-3.5 py-1.5 rounded-full text-sm font-mono"
-                    style="background-color: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color);">
-                {{ tech }}
-              </span>
-            }
-          </div>
-        </div>
-
-        <!-- Contact CTA -->
-        <div class="text-center p-8 lg:p-14 rounded-2xl text-white"
-             style="background: linear-gradient(135deg, #0a0e14, #0f2f3d);">
-          <h2 class="text-2xl lg:text-4xl font-bold mb-4">{{ t('about.cta.title') }}</h2>
-          <p class="text-lg lg:text-xl mb-6 opacity-90">{{ t('about.cta.subtitle') }}</p>
-          <a [routerLink]="['/', currentLang, 'contact']"
-             class="inline-block px-8 py-3 font-semibold rounded-lg transition-all hover:opacity-90"
-             style="background-color: #22d3ee; color: #0a0e14;">
-            {{ t('about.cta.button') }}
-          </a>
-        </div>
-
-      </div>
-    </main>
-  `,
-  styles: [`:host { display: block; }`]
+        <img class="c5 retrato" src="/assets/juan-urquiza.jpg" [alt]="t('about.photo')" width="900" height="900" fetchpriority="high">
+      </div></section>
+      <section class="w cierre"><dl class="numeros">
+        @for (stat of t('about.stats'); track stat.label) { <div class="pared"><dt class="t0">{{ stat.value }}</dt><dd class="gris">{{ stat.label }}</dd></div> }
+      </dl></section>
+      <section class="fondo2"><div class="w sec">
+        <h2 class="t1" style="margin-bottom: 28px">{{ t('about.career') }}</h2>
+        @for (job of t('about.timeline'); track job.org) {
+          <article class="fila sube"><div class="g12">
+            <p class="c3" style="font-weight: 700">{{ job.period }}</p>
+            <h3 class="c4 t3">{{ job.role }}<br><span class="gris">{{ job.org }}</span></h3>
+            <p class="c5">{{ job.detail }}</p>
+          </div></article>
+        }
+      </div></section>
+      <section class="w sec"><div class="g12">
+        <h2 class="c4 t1">{{ t('about.stack') }}</h2>
+        <ul class="c8 etiquetas">@for (tech of technologies; track tech) { <li>{{ tech }}</li> }</ul>
+      </div></section>
+      <section class="cian portal"><div class="w sec"><div class="g12 fin">
+        <div class="c8 pila"><p class="sello">{{ t('label.book') }}</p><h2 class="t1" lang="es">{{ t('book.title') }}</h2></div>
+        <div class="c4"><a class="bt" [routerLink]="['/', lang(), 'book']">{{ t('about.bookCta') }}</a></div>
+      </div></div></section>
+    </ng-container>
+  `
 })
 export class AboutComponent {
-  private schemaService = inject(SchemaService);
-  private seo = inject(SeoService);
-  protected analytics = inject(GoogleAnalyticsService);
-  private languageService = inject(LanguageService);
-
-  stats = [
-    { value: '15+', label: 'about.stats.years' },
-    { value: '40+', label: 'about.stats.projects' },
-    { value: '100+', label: 'about.stats.users' },
-    { value: '1', label: 'about.stats.book' },
+  protected lang = inject(LanguageService).currentLang;
+  protected technologies = [
+    'Angular', 'React', 'Vue.js', 'TypeScript', 'PHP', 'Symfony', 'Laravel', 'C#', '.NET', 'Java', 'Node.js', 'Python',
+    'MCP', 'Claude', 'Solidity', 'Ethereum', 'Kali Linux', 'OWASP', 'Docker', 'Nginx', 'MySQL', 'PostgreSQL', 'PWA', 'React Native'
   ];
-
-  specializations = [
-    { key: 'ai', icon: 'smart_toy', accent: '#a855f7' },
-    { key: 'webDev', icon: 'code', accent: '#22d3ee' },
-    { key: 'blockchain', icon: 'currency_bitcoin', accent: '#8b5cf6' },
-    { key: 'security', icon: 'security', accent: '#f43f5e' },
-  ];
-
-  technologies = [
-    'Angular', 'React', 'Vue.js', 'TypeScript', 'PHP', 'Symfony', 'Laravel',
-    'C#', '.NET', 'Java', 'Node.js', 'Python', 'MCP', 'Claude', 'Solidity',
-    'Ethereum', 'Kali Linux', 'OWASP', 'Docker', 'Nginx', 'MySQL', 'PostgreSQL',
-    'Tailwind', 'PWA', 'React Native',
-  ];
-
-  get currentLang() {
-    return this.languageService.currentLang();
-  }
 
   constructor() {
+    const seo = inject(SeoService);
+    const schema = inject(SchemaService);
     effect(() => {
-      const page = this.seo.page();
-      if (page) this.addSchemas(page.lang);
+      const page = seo.page();
+      if (!page) return;
+      const url = pageUrl(page.lang, '/about');
+      schema.addMultipleSchemas([
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ProfilePage',
+          url,
+          inLanguage: page.lang,
+          mainEntity: {
+            '@type': 'Person',
+            '@id': `${SITE_URL}/#person`,
+            name: 'Juan Urquiza',
+            url,
+            image: `${SITE_URL}/assets/juan-urquiza.jpg`,
+            knowsAbout: this.technologies,
+            worksFor: { '@id': `${SITE_URL}/#organization` },
+            alumniOf: [
+              { '@type': 'CollegeOrUniversity', name: 'Pontificia Universidad Católica del Ecuador (PUCE)' },
+              { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Quito (UNAQ)' }
+            ]
+          }
+        },
+        schema.pageBreadcrumbs(page.lang, [{ es: 'Sobre mí', en: 'About', path: '/about' }])
+      ]);
     });
-  }
-
-  private addSchemas(lang: SeoLang): void {
-    const url = pageUrl(lang, '/about');
-
-    this.schemaService.addMultipleSchemas([
-      {
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: 'Juan Urquiza',
-        alternateName: 'Juan Carlos Urquiza Suárez',
-        jobTitle: 'Software Engineer · AI-Native Developer',
-        description:
-          'Ingeniero de Software Full-Stack e Ingeniero de Sistemas con Maestría en Redes de Comunicación y más de 15 años de experiencia. Fundador de hackeruna.com, creador de Pulsai y autor del libro "Programar con IA, Programar para la IA".',
-        url,
-        image: 'https://hackeruna.com/assets/hackeruna.png',
-        email: 'j@hackeruna.com',
-        address: { '@type': 'PostalAddress', addressLocality: 'Quito', addressCountry: 'EC' },
-        sameAs: [
-          'https://www.linkedin.com/in/juanitourquiza',
-          'https://github.com/juanitourquiza',
-          'https://juanitourquiza.github.io',
-          'https://leanpub.com/u/juanitourquiza',
-        ],
-        knowsAbout: [
-          'Desarrollo de Software', 'AI-Native Development', 'Model Context Protocol (MCP)',
-          'Angular', 'React', 'Vue.js', 'TypeScript', 'PHP', 'Symfony', 'Laravel', 'C#', '.NET',
-          'Java', 'Node.js', 'Python', 'Blockchain', 'Solidity', 'Ethereum', 'Zero-Knowledge Proofs',
-          'Ciberseguridad', 'Pentesting', 'OWASP', 'Kali Linux', 'DevOps', 'Docker',
-        ],
-        worksFor: { '@type': 'Organization', name: 'hackeruna.com', url: 'https://hackeruna.com' },
-        alumniOf: [
-          { '@type': 'CollegeOrUniversity', name: 'Pontificia Universidad Católica del Ecuador (PUCE)' },
-          { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Quito (UNAQ)' },
-        ],
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'Book',
-        name: 'Programar con IA, Programar para la IA',
-        author: { '@type': 'Person', name: 'Juan Urquiza' },
-        inLanguage: 'es',
-        about: ['Inteligencia Artificial', 'Model Context Protocol', 'Desarrollo de Software'],
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'ProfilePage',
-        mainEntity: { '@type': 'Person', name: 'Juan Urquiza', url },
-      },
-      this.schemaService.breadcrumbs([
-        { name: lang === 'es' ? 'Inicio' : 'Home', url: pageUrl(lang) },
-        { name: lang === 'es' ? 'Sobre Mí' : 'About', url },
-      ]),
-    ]);
   }
 }

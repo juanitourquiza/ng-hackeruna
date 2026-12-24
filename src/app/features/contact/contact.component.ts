@@ -1,10 +1,12 @@
-import { Component, signal, inject } from '@angular/core';
-
+import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { TranslocoModule } from '@jsverse/transloco';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { GoogleAnalyticsService } from '../../core/services/google-analytics.service';
+import { LanguageService } from '../../core/services/language.service';
 
 interface ContactForm {
   name: string;
@@ -13,162 +15,119 @@ interface ContactForm {
   message: string;
 }
 
+const EMPTY: ContactForm = { name: '', email: '', subject: '', message: '' };
+const ENDPOINT = `${environment.wordpressApiUrl.replace('/wp/v2', '')}/hackeruna/v1/contact`;
+const RECAPTCHA_TIMEOUT_MS = 15_000;
+
 @Component({
   selector: 'app-contact',
-  standalone: true,
-  imports: [FormsModule, TranslocoModule],
-  templateUrl: './contact.component.html',
-  styleUrls: ['./contact.component.scss']
+  imports: [FormsModule, RouterLink, TranslocoDirective],
+  template: `
+    <section class="w entrada cierre" *transloco="let t"><div class="g12">
+      <div class="c5 pila">
+        <h1 class="t0">{{ t('contact.title') }}</h1>
+        <p class="dek">{{ t('contact.dek') }}</p>
+        <p>{{ t('contact.byEmail') }}<br><a class="t2 enlace" href="mailto:j&#64;hackeruna.com" style="display: inline-block; padding-block: 8px">j&#64;hackeruna.com</a></p>
+      </div>
+      <form class="c7" style="display: grid; gap: 22px" novalidate (ngSubmit)="onSubmit()">
+        <fieldset>
+          <legend>{{ t('contact.about') }}</legend>
+          <div class="chips">
+            @for (topic of topics; track topic) {
+              @let label = t('contact.topics.' + topic);
+              <span>
+                <input class="chip-radio" type="radio" name="subject" [id]="'tema-' + topic" [value]="label" [checked]="formData().subject === label" (change)="update('subject', label)">
+                <label class="chip" [for]="'tema-' + topic">{{ label }}</label>
+              </span>
+            }
+          </div>
+        </fieldset>
+        <label class="campo">{{ t('contact.name') }}<input name="name" type="text" autocomplete="name" required [ngModel]="formData().name" (ngModelChange)="update('name', $event)"></label>
+        <label class="campo">{{ t('contact.email') }}<input name="email" type="email" autocomplete="email" required [ngModel]="formData().email" (ngModelChange)="update('email', $event)"></label>
+        <label class="campo">{{ t('contact.message') }}<textarea name="message" rows="6" required [ngModel]="formData().message" (ngModelChange)="update('message', $event)"></textarea></label>
+        <div role="status">
+          @if (successMessage()) { <p class="aviso">{{ successMessage() }}</p> }
+          @if (errorMessage()) { <p class="aviso mal">{{ errorMessage() }}</p> }
+        </div>
+        <div><button class="bt" type="submit" [disabled]="loading()">{{ t(loading() ? 'contact.sending' : 'contact.send') }}</button></div>
+        <p class="gris" style="font-size: 15px">{{ t('contact.privacyNote') }} <a class="enlace" [routerLink]="['/', lang(), 'privacy']">{{ t('footer.privacy') }}</a></p>
+      </form>
+    </div></section>
+  `
 })
 export class ContactComponent {
-  formData = signal<ContactForm>({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
+  private http = inject(HttpClient);
+  private analytics = inject(GoogleAnalyticsService);
+  private transloco = inject(TranslocoService);
+  protected lang = inject(LanguageService).currentLang;
+  protected topics = ['project', 'article', 'other'];
 
+  formData = signal<ContactForm>({ ...EMPTY });
   loading = signal(false);
   successMessage = signal<string | null>(null);
   errorMessage = signal<string | null>(null);
-  recaptchaToken = signal<string | null>(null);
-
-  // Endpoint personalizado de Hackeruna
-  private CF7_ENDPOINT = 'https://backend.hackeruna.com/wp-json/hackeruna/v1/contact';
-  private recaptchaSiteKey = environment.recaptchaV3SiteKey;
-
-  private http = inject(HttpClient);
-  private analytics = inject(GoogleAnalyticsService);
 
   constructor() {
-    this.loadRecaptchaScript();
-  }
-
-  private loadRecaptchaScript(): void {
-    if (!(window as any).grecaptcha) {
-      const script = document.createElement('script');
-      script.src = `https://www.google.com/recaptcha/api.js?render=${this.recaptchaSiteKey}`;
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    }
-  }
-
-  private getRecaptchaToken(): Promise<string> {
-    return new Promise((resolve, reject) => {
-      try {
-        if ((window as any).grecaptcha) {
-          (window as any).grecaptcha.ready(() => {
-            (window as any).grecaptcha
-              .execute(this.recaptchaSiteKey, { action: 'submit' })
-              .then((token: string) => {
-                resolve(token);
-              })
-              .catch((error: any) => {
-                console.error('reCAPTCHA execute error:', error);
-                reject(error);
-              });
-          });
-        } else {
-          // Si grecaptcha no está disponible, usar un token dummy para desarrollo
-          console.warn('grecaptcha not loaded, using dummy token for development');
-          resolve('dummy-token-development');
-        }
-      } catch (error) {
-        console.error('reCAPTCHA error:', error);
-        reject(error);
-      }
+    const topic = inject(ActivatedRoute).snapshot.queryParamMap.get('topic');
+    afterNextRender(() => {
+      if (topic && this.topics.includes(topic)) this.update('subject', this.text(`topics.${topic}`));
+      this.loadRecaptcha();
     });
   }
 
+  update(field: keyof ContactForm, value: string): void {
+    this.formData.update(data => ({ ...data, [field]: value }));
+  }
+
   async onSubmit(): Promise<void> {
-    if (!this.validateForm()) {
-      this.errorMessage.set('Por favor completa todos los campos requeridos.');
+    if (this.loading()) return;
+    this.successMessage.set(null);
+    this.errorMessage.set(null);
+    if (Object.values(this.formData()).some(value => !value.trim())) {
+      this.errorMessage.set(this.text('required'));
       return;
     }
 
     this.loading.set(true);
-    this.successMessage.set(null);
-    this.errorMessage.set(null);
-
     try {
-      // Obtener token de reCAPTCHA
-      const recaptchaToken = await this.getRecaptchaToken();
-      this.recaptchaToken.set(recaptchaToken);
-
-      // Preparar datos como JSON
-      const payload = {
-        name: this.formData().name,
-        email: this.formData().email,
-        subject: this.formData().subject,
-        message: this.formData().message,
-        recaptchaToken: recaptchaToken
-      };
-
-      // Enviar como JSON
-      this.http.post(this.CF7_ENDPOINT, payload).subscribe({
-        next: (response: any) => {
-          this.loading.set(false);
-          if (response.status === 'mail_sent') {
-            this.successMessage.set('¡Mensaje enviado correctamente! Te contactaremos pronto.');
-            this.resetForm();
-
-            // Track envío exitoso en Google Analytics
-            this.analytics.trackContactFormSubmit(true);
-          } else {
-            this.errorMessage.set(response.message || 'Hubo un error al enviar el mensaje. Por favor intenta nuevamente.');
-
-            // Track error en envío
-            this.analytics.trackContactFormSubmit(false);
-          }
-        },
-        error: (err) => {
-          console.error('Error sending message:', err);
-          this.loading.set(false);
-          this.errorMessage.set(err.error?.message || 'Error al enviar el mensaje. Por favor intenta más tarde.');
-
-          // Track error en Google Analytics
-          this.analytics.trackContactFormSubmit(false);
-          this.analytics.trackError(
-            `Contact form submission failed (${err.status})`,
-            'ContactComponent'
-          );
-        }
-      });
+      const recaptchaToken = await this.recaptchaToken();
+      const response = await firstValueFrom(
+        this.http.post<{ status: string; message?: string }>(ENDPOINT, { ...this.formData(), recaptchaToken }));
+      if (response.status !== 'mail_sent') throw new Error(response.message);
+      this.successMessage.set(this.text('success'));
+      this.formData.set({ ...EMPTY });
+      this.analytics.trackContactFormSubmit(true);
     } catch (error) {
-      console.error('reCAPTCHA error:', error);
+      console.error('No se pudo enviar el formulario:', error);
+      this.errorMessage.set(this.text('error'));
+      this.analytics.trackContactFormSubmit(false);
+    } finally {
       this.loading.set(false);
-      this.errorMessage.set('Error de verificación. Por favor intenta nuevamente.');
     }
   }
 
-  private validateForm(): boolean {
-    const data = this.formData();
-    return !!(data.name && data.email && data.subject && data.message);
+  private text(key: string): string {
+    return this.transloco.translate(`contact.${key}`);
   }
 
-  private resetForm(): void {
-    this.formData.set({
-      name: '',
-      email: '',
-      subject: '',
-      message: ''
+  private loadRecaptcha(): void {
+    if ((window as any).grecaptcha) return;
+    const script = document.createElement('script');
+    script.src = `https://www.google.com/recaptcha/api.js?render=${environment.recaptchaV3SiteKey}`;
+    script.async = true;
+    document.head.appendChild(script);
+  }
+
+  private recaptchaToken(): Promise<string> {
+    const recaptcha = (window as any).grecaptcha;
+    // El servidor lo rechaza; así el formulario responde aunque un bloqueador impida cargar reCAPTCHA.
+    if (!recaptcha) return Promise.resolve('dummy-token-development');
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('reCAPTCHA no respondió')), RECAPTCHA_TIMEOUT_MS);
+      recaptcha.ready(() => recaptcha
+        .execute(environment.recaptchaV3SiteKey, { action: 'submit' })
+        .then(resolve, reject)
+        .finally(() => clearTimeout(timer)));
     });
-  }
-
-  updateName(value: string): void {
-    this.formData.update(data => ({ ...data, name: value }));
-  }
-
-  updateEmail(value: string): void {
-    this.formData.update(data => ({ ...data, email: value }));
-  }
-
-  updateSubject(value: string): void {
-    this.formData.update(data => ({ ...data, subject: value }));
-  }
-
-  updateMessage(value: string): void {
-    this.formData.update(data => ({ ...data, message: value }));
   }
 }

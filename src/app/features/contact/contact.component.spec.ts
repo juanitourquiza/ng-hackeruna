@@ -4,6 +4,7 @@ import 'zone.js/testing';
 import { describe, it, expect, beforeEach, vi, beforeAll } from 'vitest';
 import { ComponentFixture, TestBed, getTestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ContactComponent } from './contact.component';
@@ -45,7 +46,8 @@ describe('ContactComponent', () => {
             missingHandler: { useFallbackTranslation: true }
           }
         })
-      ]
+      ],
+      providers: [provideRouter([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContactComponent);

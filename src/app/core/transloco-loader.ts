@@ -1,13 +1,12 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Translation, TranslocoLoader } from '@jsverse/transloco';
-import { Observable } from 'rxjs';
 
+/** Los textos van en el propio código: así también existen al generar el HTML. */
 @Injectable({ providedIn: 'root' })
-export class TranslocoHttpLoader implements TranslocoLoader {
-    private http = inject(HttpClient);
-
-    getTranslation(lang: string): Observable<Translation> {
-        return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
-    }
+export class BundledTranslocoLoader implements TranslocoLoader {
+  getTranslation(lang: string): Promise<Translation> {
+    return lang === 'en'
+      ? import('../../assets/i18n/en.json').then(m => m.default)
+      : import('../../assets/i18n/es.json').then(m => m.default);
+  }
 }

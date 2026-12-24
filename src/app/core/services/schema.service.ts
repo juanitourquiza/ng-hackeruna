@@ -6,7 +6,8 @@ export interface ArticleSchemaInput {
   path: string;
   title: string;
   description: string;
-  body: string;
+  wordCount: number;
+  faqs: Array<{ question: string; answer: string }>;
   image: string;
   authorName: string;
   datePublished: string;
@@ -48,6 +49,7 @@ export class SchemaService {
           '@type': 'Person',
           name: article.authorName,
           url: pageUrl(article.lang, '/about'),
+          image: `${SITE_URL}/assets/juan-urquiza.jpg`,
           sameAs: [
             'https://www.linkedin.com/in/juanitourquiza',
             'https://github.com/juanitourquiza',
@@ -62,75 +64,28 @@ export class SchemaService {
         },
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         keywords: article.categories.map(({ name }) => name).join(', '),
-        articleBody: article.body,
         inLanguage: article.lang,
-        wordCount: article.body.split(/\s+/).filter(Boolean).length
+        wordCount: article.wordCount
       },
       this.breadcrumbs([
         { name: article.lang === 'es' ? 'Inicio' : 'Home', url: pageUrl(article.lang) },
         ...(category ? [{ name: category.name, url: pageUrl(article.lang, `/category/${category.slug}`) }] : []),
         { name: article.title, url }
-      ])
+      ]),
+      ...(article.faqs.length ? [this.faq(article.faqs)] : [])
     ]);
   }
 
-  /**
-   * Schema para FAQPage - Preguntas y respuestas
-   */
-  addFAQSchema(faqs: Array<{ question: string; answer: string }>): void {
-    const schema = {
+  faq(faqs: Array<{ question: string; answer: string }>): object {
+    return {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: faqs.map(faq => ({
+      mainEntity: faqs.map(({ question, answer }) => ({
         '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.answer
-        }
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer }
       }))
     };
-
-    this.insertSchema(schema);
-  }
-
-  /**
-   * Schema para Person - Autor/Perfil
-   */
-  addPersonSchema(person: {
-    name: string;
-    jobTitle: string;
-    description: string;
-    url: string;
-    image?: string;
-    email?: string;
-    sameAs?: string[];
-  }): void {
-    const schema = {
-      '@context': 'https://schema.org',
-      '@type': 'Person',
-      name: person.name,
-      jobTitle: person.jobTitle,
-      description: person.description,
-      url: person.url,
-      image: person.image,
-      email: person.email,
-      sameAs: person.sameAs || [],
-      knowsAbout: [
-        'Desarrollo Web',
-        'Angular',
-        'TypeScript',
-        'Blockchain',
-        'Zero-Knowledge Proofs',
-        'Inteligencia Artificial',
-        'Node.js',
-        'PHP',
-        'Laravel',
-        'Symfony'
-      ]
-    };
-
-    this.insertSchema(schema);
   }
 
   /**
@@ -149,83 +104,12 @@ export class SchemaService {
     };
   }
 
-  /**
-   * Schema para Website - Sitio completo
-   */
-  addWebSiteSchema(): void {
-    const schema = {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: 'Hackeruna',
-      alternateName: 'Hackeruna Blog',
-      url: 'https://hackeruna.com',
-      description: 'Blog de tecnología, programación, desarrollo web, blockchain, IA y tutoriales avanzados.',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: {
-          '@type': 'EntryPoint',
-          urlTemplate: 'https://hackeruna.com/es/search?q={search_term_string}'
-        },
-        'query-input': 'required name=search_term_string'
-      },
-      inLanguage: 'es-ES',
-      publisher: {
-        '@type': 'Organization',
-        name: 'Hackeruna',
-        logo: {
-          '@type': 'ImageObject',
-          url: 'https://hackeruna.com/assets/hackeruna.png'
-        }
-      }
-    };
-
-    this.insertSchema(schema);
-  }
-
-  /**
-   * Schema para HowTo - Tutoriales paso a paso
-   */
-  addHowToSchema(howTo: {
-    name: string;
-    description: string;
-    image?: string;
-    totalTime?: string;
-    steps: Array<{ name: string; text: string; image?: string }>;
-  }): void {
-    const schema = {
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: howTo.name,
-      description: howTo.description,
-      image: howTo.image,
-      totalTime: howTo.totalTime,
-      step: howTo.steps.map((step, index) => ({
-        '@type': 'HowToStep',
-        position: index + 1,
-        name: step.name,
-        text: step.text,
-        image: step.image
-      }))
-    };
-
-    this.insertSchema(schema);
-  }
-
-  /**
-   * Insertar schema en el DOM
-   */
-  private insertSchema(schema: any): void {
-    // Remover schema anterior si existe
-    this.removeSchema();
-
-    // Crear nuevo script tag
-    const script = this.document.createElement('script');
-    script.type = 'application/ld+json';
-    script.id = this.schemaScriptId;
-    script.text = JSON.stringify(schema).replace(/</g, '\\u003c');
-
-    // Insertar en head
-    this.document.head.appendChild(script);
+  /** Migas de una página fija, desde la portada. */
+  pageBreadcrumbs(lang: SeoLang, steps: Array<Record<SeoLang, string> & { path: string }>): object {
+    return this.breadcrumbs([
+      { name: lang === 'es' ? 'Inicio' : 'Home', url: pageUrl(lang) },
+      ...steps.map(step => ({ name: step[lang], url: pageUrl(lang, step.path) }))
+    ]);
   }
 
   /**
