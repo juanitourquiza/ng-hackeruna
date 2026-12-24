@@ -24,7 +24,10 @@ export interface MetaTagsConfig {
   tags?: string[];
 }
 
-const DEFAULT_IMAGE = `${SITE_URL}/assets/hackeruna.png`;
+/** Imágenes propias para compartir: 1200×630, generadas con scripts/brand-images.cjs. */
+export const shareImage = (name: string) =>
+  ({ image: `${SITE_URL}/assets/share/${name}.jpg`, imageWidth: 1200, imageHeight: 630 });
+
 const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1';
 const ROBOTS_NOINDEX = 'noindex, follow';
 
@@ -54,7 +57,7 @@ export class MetaTagsService {
   updateMetaTags(config: MetaTagsConfig): void {
     const canonicalLang = config.canonicalLang ?? config.lang;
     const canonical = pageUrl(canonicalLang, config.path);
-    const image = config.image || DEFAULT_IMAGE;
+    const { image, imageWidth, imageHeight } = config.image ? { ...config, image: config.image } : shareImage('hackeruna');
 
     this.clearPageTags();
     this.titleService.setTitle(config.title);
@@ -80,9 +83,9 @@ export class MetaTagsService {
     this.updateTag('og:locale:alternate', config.lang === 'es' ? 'en_US' : 'es_ES', 'property');
     this.updateTag('og:image', image, 'property');
     this.updateTag('og:image:alt', config.title, 'property');
-    if (config.imageWidth && config.imageHeight) {
-      this.updateTag('og:image:width', String(config.imageWidth), 'property');
-      this.updateTag('og:image:height', String(config.imageHeight), 'property');
+    if (imageWidth && imageHeight) {
+      this.updateTag('og:image:width', String(imageWidth), 'property');
+      this.updateTag('og:image:height', String(imageHeight), 'property');
     }
 
     this.updateTag('twitter:card', 'summary_large_image');

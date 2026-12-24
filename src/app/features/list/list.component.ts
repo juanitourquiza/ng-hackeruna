@@ -7,7 +7,7 @@ import { MagazineService } from '../../core/content/magazine.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { SITE_URL, SeoLang, pageUrl } from '../../core/seo/site-url';
 import { LanguageService } from '../../core/services/language.service';
-import { MetaTagsService } from '../../core/services/meta-tags.service';
+import { MetaTagsService, shareImage } from '../../core/services/meta-tags.service';
 import { SchemaService } from '../../core/services/schema.service';
 import { CtaComponent } from '../../shared/components/cta.component';
 import { NewsItemComponent } from '../../shared/components/news-item.component';
@@ -140,7 +140,8 @@ export class ListComponent {
       title,
       description: data.topic?.description || this.translate(`seo.${key}.description`, lang, params),
       lang,
-      path
+      path,
+      ...(data.kind === 'author' ? shareImage('juan-urquiza') : {})
     });
     const url = pageUrl(lang, path);
     this.schema.addMultipleSchemas([

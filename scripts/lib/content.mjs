@@ -29,8 +29,11 @@ export function slimPost(post) {
 function slimMedia({ source_url, alt_text, media_details: details }) {
   const sizes = Object.fromEntries(SIZES
     .filter(size => details?.sizes?.[size]?.source_url)
-    .map(size => [size, { width: details.sizes[size].width, source_url: details.sizes[size].source_url }]));
-  return { source_url, alt_text, media_details: { width: details?.width, height: details?.height, sizes } };
+    .map(size => {
+      const { width, height, filesize, source_url } = details.sizes[size];
+      return [size, { width, height, filesize, source_url }];
+    }));
+  return { source_url, alt_text, media_details: { width: details?.width, height: details?.height, filesize: details?.filesize, sizes } };
 }
 
 /** Lo mínimo para una lista: el artículo sin cuerpo. */

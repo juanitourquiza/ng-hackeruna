@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { ActivatedRouteSnapshot, NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs/operators';
-import { MetaTagsService } from '../services/meta-tags.service';
+import { MetaTagsService, shareImage } from '../services/meta-tags.service';
 import { SchemaService } from '../services/schema.service';
 import { SeoLang, splitUrl } from './site-url';
 
@@ -14,6 +14,13 @@ export interface RouteSeo {
   spanishOnly?: boolean;
   noindex?: boolean;
 }
+
+/** Páginas con imagen propia al compartirlas; el resto usa la de la marca. */
+const SHARE: Record<string, Record<SeoLang, string>> = {
+  about: { es: 'juan-urquiza', en: 'juan-urquiza' },
+  book: { es: 'libro', en: 'libro' },
+  services: { es: 'servicios', en: 'services' }
+};
 
 /**
  * Aplica los metadatos de las páginas fijas en cada navegación. Las páginas con
@@ -65,6 +72,7 @@ export class SeoService {
         lang,
         path,
         type: 'website',
+        ...shareImage(SHARE[seo.key]?.[lang] ?? 'hackeruna'),
         noindex: seo.noindex,
         canonicalLang: seo.spanishOnly ? 'es' : undefined
       });

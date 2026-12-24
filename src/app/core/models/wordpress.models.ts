@@ -71,6 +71,7 @@ export interface WpMedia {
   media_details: {
     width: number;
     height: number;
+    filesize?: number;
     file: string;
     sizes: {
       [key: string]: {
@@ -78,6 +79,7 @@ export interface WpMedia {
         width: number;
         height: number;
         mime_type: string;
+        filesize?: number;
         source_url: string;
       };
     };

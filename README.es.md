@@ -4,7 +4,7 @@
 [![Angular](https://img.shields.io/badge/Angular-22-red)](https://angular.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)](https://www.typescriptlang.org/)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-green)](https://hackeruna.com)
-[![Versión](https://img.shields.io/badge/versión-3.0.0-blueviolet)](https://github.com/juanitourquiza/ng-hackeruna/tags)
+[![Versión](https://img.shields.io/badge/versión-3.1.0-blueviolet)](https://github.com/juanitourquiza/ng-hackeruna/tags)
 
 > Frontend moderno en Angular 22 para [Hackeruna.com](https://hackeruna.com) — el blog de tecnología **y portafolio** de Juan Urquiza, con WordPress como CMS headless. Sistema de diseño dark-tech y optimización SEO/AEO/GEO.
 
