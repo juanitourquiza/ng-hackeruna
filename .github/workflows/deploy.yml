@@ -12,6 +12,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full:
+        description: Volver a descargar todas las traducciones
+        type: boolean
+        default: false
+  # 09:30 en Ecuador, después de la publicación diaria: genera las páginas de lo nuevo.
+  schedule:
+    - cron: '30 14 * * *'
 
 permissions:
   contents: read
@@ -19,7 +27,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +36,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vitest run
+      # Las traducciones de artículos sin cambios se reutilizan de la ejecución anterior.
+      - uses: actions/cache@v4
+        with:
+          path: .content/en
+          key: contenido-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: contenido-
+      - run: npm run content -- ${{ inputs.full && '--full' || '' }}
       - run: npm run build:prod
       - uses: actions/upload-artifact@v4
         with:
@@ -66,14 +81,18 @@ jobs:
           printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
+      # El mismo commit se publica cada día con contenido nuevo: cada ejecución es una versión.
+      - name: Nombrar la versión
+        run: echo "RELEASE=$(printf '%s-%s-%s' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | sha1sum | cut -c1-40)" >> "$GITHUB_ENV"
+
       - name: Subir la versión
-        run: rsync -rlt --delete --exclude .htaccess --chmod=D755,F644 browser/ "$TARGET:/srv/hackeruna/web/releases/$GITHUB_SHA/"
+        run: rsync -rltz --delete --exclude .htaccess --chmod=D755,F644 browser/ "$TARGET:/srv/hackeruna/web/releases/$RELEASE/"
 
       - name: Activar
         id: activate
         run: |
           # shellcheck disable=SC2029
-          ssh "$TARGET" "bash -s -- activate $GITHUB_SHA" < scripts/activate-release.sh
+          ssh "$TARGET" "bash -s -- activate $RELEASE" < scripts/activate-release.sh
 
       - name: Comprobar que se sirve esta versión
         run: |
@@ -81,9 +100,10 @@ jobs:
           if [ "$PRECORTE" = "true" ]; then opts+=(-k); fi
           main=$(find browser -maxdepth 1 -name 'main-*.js' -printf '%f\n' | head -n 1)
           [ -n "$main" ]
-          curl "${opts[@]}" https://hackeruna.com/ | grep -F "$main" > /dev/null
+          curl "${opts[@]}" https://hackeruna.com/es | grep -F "$main" > /dev/null
           curl "${opts[@]}" -o /dev/null "https://hackeruna.com/$main"
-          curl "${opts[@]}" https://hackeruna.com/portfolio | grep -F "$main" > /dev/null
+          curl "${opts[@]}" https://hackeruna.com/es/portfolio | grep -F "$main" > /dev/null
+          curl "${opts[@]}" https://hackeruna.com/sitemap.xml | grep -F "/es/post/" > /dev/null
 
       - name: Volver a la versión anterior si algo falló
         if: failure() && steps.activate.outcome == 'success'

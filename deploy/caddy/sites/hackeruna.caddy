@@ -18,7 +18,7 @@ hackeruna.com {
 
 	# URLs antiguas de WordPress: /AAAA/MM/DD/slug/ -> /post/slug
 	@fecha path_regexp fecha ^/[0-9]{4}/[0-9]{2}/[0-9]{2}/(.+?)/?$
-	redir @fecha /post/{re.fecha.1}{http.request.uri.prefixed_query} permanent
+	redir @fecha /es/post/{re.fecha.1}{http.request.uri.prefixed_query} permanent
 
 	@feed path_regexp feed ^/feed(?:/(.*))?$
 	redir @feed https://backend.hackeruna.com/feed/{re.feed.1} permanent
@@ -37,13 +37,58 @@ hackeruna.com {
 	header @hash Cache-Control "public, max-age=31536000, immutable"
 	header @recursos Cache-Control "public, max-age=86400"
 
-	# Un .js o .css que ya no existe responde 404, nunca index.html.
+	# Un .js o .css que ya no existe responde 404, nunca una página.
 	@codigo path *.js *.css
 	handle @codigo {
 		file_server
 	}
-	handle {
+
+	# Versiones anteriores a la 3.0, sin páginas generadas: permite activar o revertir
+	# cualquiera de las dos sin tocar este archivo.
+	@antigua not file /index.csr.html
+	handle @antigua {
 		try_files {path} /index.html
+		file_server
+	}
+
+	handle {
+		# Una sola dirección por página: con idioma y sin barra final.
+		redir / /es permanent
+		@barra path_regexp barra ^(/.+?)/+$
+		redir @barra {re.barra.1}{http.request.uri.prefixed_query} permanent
+		@sin_idioma path_regexp ^/(post|category|author|portfolio|search|about|contact|privacy|terms|services|book|archive)(/|$)
+		redir @sin_idioma /es{uri} permanent
+		# La lista de categorías antigua usaba ?category=ID: lo resuelve la app.
+		@categoria_id {
+			path /es /en
+			query category=*
+		}
+		rewrite @categoria_id /index.csr.html
+
+		# Página generada; si no, la app para la búsqueda y para artículos recién publicados.
+		@generada file {path} {path}/index.html
+		rewrite @generada {file_match.relative}
+		@app {
+			not file
+			path_regexp ^/(es|en)/(search$|post/[^/]+$)
+		}
+		rewrite @app /index.csr.html
+		file_server
+	}
+
+	handle_errors 404 {
+		@ingles {
+			path_regexp ^/en(/|$)
+			file /en/404/index.html
+		}
+		rewrite @ingles /en/404/index.html
+		@espanol {
+			not path_regexp ^/en(/|$)
+			not path *.js *.css
+			file /es/404/index.html
+		}
+		rewrite @espanol /es/404/index.html
+		header Cache-Control "no-cache"
 		file_server
 	}
 
