@@ -1,9 +1,14 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-
+import { Component, DestroyRef, OnInit, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { map, of, switchMap, take } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { WordpressApiService } from '../../core/services/wordpress-api.service';
-import { WpPost } from '../../core/models/wordpress.models';
+import { MetaTagsService } from '../../core/services/meta-tags.service';
+import { SchemaService } from '../../core/services/schema.service';
+import { SeoService } from '../../core/seo/seo.service';
+import { SeoLang, pageUrl } from '../../core/seo/site-url';
+import { WpCategory, WpPost } from '../../core/models/wordpress.models';
 import { LanguageService } from '../../core/services/language.service';
 import { PostCardComponent } from '../../shared/components/post-card/post-card.component';
 import { TrendingSidebarComponent } from '../../shared/components/trending-sidebar/trending-sidebar.component';
@@ -33,6 +38,11 @@ import { TechStackComponent } from '../../shared/components/tech-stack/tech-stac
 export class HomeComponent implements OnInit {
   private wpApi = inject(WordpressApiService);
   private route = inject(ActivatedRoute);
+  private transloco = inject(TranslocoService);
+  private metaTags = inject(MetaTagsService);
+  private schema = inject(SchemaService);
+  private seo = inject(SeoService);
+  private destroyRef = inject(DestroyRef);
   readonly languageService = inject(LanguageService);
 
   get currentLang() {
@@ -53,15 +63,82 @@ export class HomeComponent implements OnInit {
   hasMorePosts = signal(true);
 
   // Category filter
-  selectedCategoryId = signal<number | null>(null);
+  category = signal<WpCategory | null>(null);
+  /** Categoría pedida en la URL que no existe en WordPress. */
+  private missingCategory = signal<string | null>(null);
+
+  constructor() {
+    effect(onCleanup => {
+      const page = this.seo.page();
+      const category = this.category();
+      const missing = this.missingCategory();
+      if (!page || (!category && !missing)) return;
+
+      // Los textos del idioma pueden no haber llegado aún.
+      const texts = this.transloco.load(page.lang).pipe(take(1))
+        .subscribe(() => this.updateCategoryMeta(page.lang, category, missing));
+      onCleanup(() => texts.unsubscribe());
+    });
+  }
 
   ngOnInit(): void {
-    // Leer parámetro de categoría desde URL
-    this.route.queryParams.subscribe(params => {
-      const categoryId = params['category'] ? Number(params['category']) : null;
-      this.selectedCategoryId.set(categoryId);
-      this.loadHomeData();
+    this.route.paramMap.pipe(
+      switchMap(params => {
+        const slug = params.get('slug');
+        this.loading.set(true);
+        this.error.set(null);
+        this.category.set(null);
+        this.missingCategory.set(null);
+        return slug
+          ? this.wpApi.getCategoryBySlug(slug).pipe(map(category => ({ slug, category })))
+          : of({ slug, category: undefined });
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: ({ slug, category }) => {
+        if (slug && !category) {
+          this.missingCategory.set(slug);
+          this.recentPosts.set([]);
+          this.showError('home.categoryNotFound');
+          return;
+        }
+        this.category.set(category ?? null);
+        this.loadHomeData();
+      },
+      error: () => this.showError('common.error')
     });
+  }
+
+  private showError(key: string): void {
+    this.transloco.selectTranslate(key).pipe(take(1)).subscribe(message => {
+      this.error.set(message);
+      this.loading.set(false);
+    });
+  }
+
+  private updateCategoryMeta(lang: SeoLang, category: WpCategory | null, missing: string | null): void {
+    if (!category) {
+      const title = this.transloco.translate('home.categoryNotFound', {}, lang);
+      this.metaTags.updateMetaTags({
+        title: `${title} | Hackeruna`, description: title, lang, path: `/category/${missing}`, noindex: true
+      });
+      return;
+    }
+
+    const path = `/category/${category.slug}`;
+    const params = { name: category.name };
+    this.metaTags.updateMetaTags({
+      title: this.transloco.translate('seo.category.title', params, lang),
+      description: category.description || this.transloco.translate('seo.category.description', params, lang),
+      lang,
+      path
+    });
+    this.schema.addMultipleSchemas([
+      this.schema.breadcrumbs([
+        { name: this.transloco.translate('nav.home', {}, lang), url: pageUrl(lang) },
+        { name: category.name, url: pageUrl(lang, path) }
+      ])
+    ]);
   }
 
   private loadHomeData(): void {
@@ -69,7 +146,7 @@ export class HomeComponent implements OnInit {
     this.error.set(null);
     this.currentPage.set(1); // Reset page when loading new data
 
-    const categoryId = this.selectedCategoryId();
+    const categoryId = this.category()?.id;
 
     // Load featured post (only if no category filter)
     if (!categoryId) {
@@ -99,7 +176,7 @@ export class HomeComponent implements OnInit {
     }
 
     // Load recent posts with category filter
-    this.wpApi.getPosts(1, this.postsPerPage, categoryId || undefined).subscribe({
+    this.wpApi.getPosts(1, this.postsPerPage, categoryId).subscribe({
       next: (response) => {
         this.recentPosts.set(response.data);
         this.totalPages.set(response.totalPages);
@@ -121,9 +198,9 @@ export class HomeComponent implements OnInit {
 
     this.loadingMore.set(true);
     const nextPage = this.currentPage() + 1;
-    const categoryId = this.selectedCategoryId();
+    const categoryId = this.category()?.id;
 
-    this.wpApi.getPosts(nextPage, this.postsPerPage, categoryId || undefined).subscribe({
+    this.wpApi.getPosts(nextPage, this.postsPerPage, categoryId).subscribe({
       next: (response) => {
         // Append new posts to existing ones
         this.recentPosts.update(posts => [...posts, ...response.data]);
@@ -134,27 +211,6 @@ export class HomeComponent implements OnInit {
       error: (err) => {
         console.error('Error loading more posts:', err);
         this.loadingMore.set(false);
-      }
-    });
-  }
-
-  onCategorySelected(categoryId: number | null): void {
-    this.selectedCategoryId.set(categoryId);
-    this.currentPage.set(1);
-    this.recentPosts.set([]);
-    this.loading.set(true);
-
-    this.wpApi.getPosts(1, this.postsPerPage, categoryId || undefined).subscribe({
-      next: (response) => {
-        this.recentPosts.set(response.data);
-        this.totalPages.set(response.totalPages);
-        this.hasMorePosts.set(1 < response.totalPages);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error('Error loading filtered posts:', err);
-        this.error.set('Error al cargar los artículos');
-        this.loading.set(false);
       }
     });
   }

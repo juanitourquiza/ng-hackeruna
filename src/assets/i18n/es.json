@@ -1,4 +1,42 @@
 {
+  "seo": {
+    "home": {
+      "title": "Hackeruna — Juan Urquiza | Desarrollo AI-Native, Web y Blockchain",
+      "description": "Blog y portafolio de Juan Urquiza: desarrollo AI-native (MCP, LLM), web full-stack (Angular, Laravel, Symfony), blockchain y ciberseguridad. Tutoriales, proyectos y análisis técnicos."
+    },
+    "category": {
+      "title": "{{ name }}: noticias y tutoriales | Hackeruna",
+      "description": "Noticias, tutoriales y análisis sobre {{ name }} en Hackeruna, la revista técnica de Juan Urquiza."
+    },
+    "search": {
+      "title": "Resultados de búsqueda | Hackeruna",
+      "description": "Busca noticias, tutoriales y análisis en el archivo de Hackeruna."
+    },
+    "portfolio": {
+      "title": "Portafolio de Proyectos — Juan Urquiza | Hackeruna",
+      "description": "Proyectos de Juan Urquiza: plataformas AI-native (Pulsai, ShipFrame), sistemas empresariales, dApps blockchain y aplicaciones web/PWA con Angular, Laravel, Symfony y .NET."
+    },
+    "about": {
+      "title": "Sobre Mí — Juan Urquiza | Hackeruna",
+      "description": "Juan Urquiza: Ingeniero de Software Full-Stack y AI-Native con 15+ años de experiencia. Fundador de hackeruna.com, creador de Pulsai y autor de \"Programar con IA\"."
+    },
+    "contact": {
+      "title": "Contacto — Juan Urquiza | Hackeruna",
+      "description": "Escribe a Juan Urquiza para proyectos de IA y MCP, desarrollo web, seguridad o blockchain, o para enviar sugerencias a Hackeruna."
+    },
+    "author": {
+      "title": "Autor | Hackeruna",
+      "description": "Artículos publicados en Hackeruna por este autor."
+    },
+    "privacy": {
+      "title": "Política de Privacidad | Hackeruna",
+      "description": "Qué información recopila Hackeruna, cómo la usa, qué cookies emplea y qué derechos tienes sobre tus datos."
+    },
+    "terms": {
+      "title": "Términos y Condiciones | Hackeruna",
+      "description": "Condiciones de uso de Hackeruna: propiedad intelectual, contenido de terceros, comentarios, publicidad y ley aplicable."
+    }
+  },
   "nav": {
     "home": "Inicio",
     "about": "Sobre Mí",
@@ -12,6 +50,10 @@
     "switchLanguage": "Switch to English"
   },
   "home": {
+    "allCategories": "Todos",
+    "loadMore": "Cargar más artículos",
+    "endOfList": "No hay más artículos",
+    "categoryNotFound": "Esta categoría no existe",
     "featuredPost": "Artículo Destacado",
     "recentPosts": "Artículos Recientes",
     "mostRead": "Más Leídas",
@@ -28,6 +70,8 @@
     "yearAgo": "hace 1 año"
   },
   "post": {
+    "notFound": "Este artículo no existe",
+    "loadError": "No se pudo cargar el artículo",
     "by": "Por",
     "published": "Publicado",
     "views": "vistas",

@@ -1,4 +1,18 @@
 import { Injectable, Inject, DOCUMENT } from '@angular/core';
+import { SITE_URL, SeoLang, pageUrl } from '../seo/site-url';
+
+export interface ArticleSchemaInput {
+  lang: SeoLang;
+  path: string;
+  title: string;
+  description: string;
+  body: string;
+  image: string;
+  authorName: string;
+  datePublished: string;
+  dateModified: string;
+  categories: Array<{ name: string; slug: string }>;
+}
 
 
 /**
@@ -15,97 +29,49 @@ export class SchemaService {
   constructor(@Inject(DOCUMENT) private document: Document) {}
 
   /**
-   * Schema para BlogPosting - Artículos individuales
+   * Artículo y sus migas: Inicio → categoría → artículo
    */
-  addBlogPostingSchema(post: {
-    headline: string;
-    description: string;
-    image: string;
-    datePublished: string;
-    dateModified: string;
-    author: {
-      name: string;
-      url?: string;
-    };
-    url: string;
-    keywords?: string[];
-    articleBody?: string;
-  }): void {
-    const schema = {
-      '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
-      headline: post.headline,
-      description: post.description,
-      image: post.image,
-      datePublished: post.datePublished,
-      dateModified: post.dateModified,
-      author: {
-        '@type': 'Person',
-        name: post.author.name,
-        url: post.author.url || 'https://hackeruna.com/about',
-        sameAs: [
-          'https://www.linkedin.com/in/juanitourquiza',
-          'https://github.com/juanitourquiza',
-          'https://juanitourquiza.github.io'
-        ]
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: 'Hackeruna',
-        url: 'https://hackeruna.com',
-        logo: {
-          '@type': 'ImageObject',
-          url: 'https://hackeruna.com/assets/hackeruna.png'
-        }
-      },
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': post.url
-      },
-      keywords: post.keywords?.join(', '),
-      articleBody: post.articleBody,
-      inLanguage: 'es-ES'
-    };
+  addArticleSchemas(article: ArticleSchemaInput): void {
+    const url = pageUrl(article.lang, article.path);
+    const [category] = article.categories;
 
-    this.insertSchema(schema);
-  }
-
-  /**
-   * Schema para Article - Más genérico que BlogPosting
-   */
-  addArticleSchema(article: {
-    headline: string;
-    description: string;
-    image: string;
-    datePublished: string;
-    dateModified: string;
-    author: string;
-    url: string;
-  }): void {
-    const schema = {
-      '@context': 'https://schema.org',
-      '@type': 'Article',
-      headline: article.headline,
-      description: article.description,
-      image: article.image,
-      datePublished: article.datePublished,
-      dateModified: article.dateModified,
-      author: {
-        '@type': 'Person',
-        name: article.author
+    this.addMultipleSchemas([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: article.title,
+        description: article.description,
+        image: article.image,
+        datePublished: article.datePublished,
+        dateModified: article.dateModified,
+        author: {
+          '@type': 'Person',
+          name: article.authorName,
+          url: pageUrl(article.lang, '/about'),
+          sameAs: [
+            'https://www.linkedin.com/in/juanitourquiza',
+            'https://github.com/juanitourquiza',
+            'https://juanitourquiza.github.io'
+          ]
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Hackeruna',
+          url: SITE_URL,
+          logo: { '@type': 'ImageObject', url: `${SITE_URL}/assets/hackeruna.png` }
+        },
+        mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+        keywords: article.categories.map(({ name }) => name).join(', '),
+        articleBody: article.body,
+        inLanguage: article.lang,
+        wordCount: article.body.split(/\s+/).filter(Boolean).length
       },
-      publisher: {
-        '@type': 'Organization',
-        name: 'Hackeruna',
-        logo: {
-          '@type': 'ImageObject',
-          url: 'https://hackeruna.com/assets/hackeruna.png'
-        }
-      },
-      mainEntityOfPage: article.url
-    };
-
-    this.insertSchema(schema);
+      this.breadcrumbs([
+        { name: article.lang === 'es' ? 'Inicio' : 'Home', url: pageUrl(article.lang) },
+        ...(category ? [{ name: category.name, url: pageUrl(article.lang, `/category/${category.slug}`) }] : []),
+        { name: article.title, url }
+      ])
+    ]);
   }
 
   /**
@@ -170,8 +136,8 @@ export class SchemaService {
   /**
    * Schema para BreadcrumbList - Navegación
    */
-  addBreadcrumbSchema(items: Array<{ name: string; url: string }>): void {
-    const schema = {
+  breadcrumbs(items: Array<{ name: string; url: string }>): object {
+    return {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: items.map((item, index) => ({
@@ -181,8 +147,6 @@ export class SchemaService {
         item: item.url
       }))
     };
-
-    this.insertSchema(schema);
   }
 
   /**
@@ -200,7 +164,7 @@ export class SchemaService {
         '@type': 'SearchAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: 'https://hackeruna.com/search?q={search_term_string}'
+          urlTemplate: 'https://hackeruna.com/es/search?q={search_term_string}'
         },
         'query-input': 'required name=search_term_string'
       },
@@ -258,7 +222,7 @@ export class SchemaService {
     const script = this.document.createElement('script');
     script.type = 'application/ld+json';
     script.id = this.schemaScriptId;
-    script.text = JSON.stringify(schema, null, 2);
+    script.text = JSON.stringify(schema).replace(/</g, '\\u003c');
 
     // Insertar en head
     this.document.head.appendChild(script);
@@ -283,7 +247,7 @@ export class SchemaService {
     const script = this.document.createElement('script');
     script.type = 'application/ld+json';
     script.id = this.schemaScriptId;
-    script.text = JSON.stringify(schemas, null, 2);
+    script.text = JSON.stringify(schemas).replace(/</g, '\\u003c');
 
     this.document.head.appendChild(script);
   }

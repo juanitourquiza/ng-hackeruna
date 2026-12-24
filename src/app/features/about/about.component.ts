@@ -1,9 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { SchemaService } from '../../core/services/schema.service';
-import { MetaTagsService } from '../../core/services/meta-tags.service';
+import { GoogleAnalyticsService } from '../../core/services/google-analytics.service';
+import { SeoService } from '../../core/seo/seo.service';
+import { SeoLang, pageUrl } from '../../core/seo/site-url';
 import { LanguageService } from '../../core/services/language.service';
 
 @Component({
@@ -136,7 +138,7 @@ import { LanguageService } from '../../core/services/language.service';
               <p class="text-xs font-mono uppercase tracking-widest mb-1" style="color: #a855f7;">{{ t('about.book.label') }}</p>
               <h3 class="text-xl lg:text-2xl font-bold mb-2" style="color: var(--text-primary);">{{ t('about.book.title') }}</h3>
               <p class="text-sm lg:text-base max-w-3xl mb-3" style="color: var(--text-secondary);">{{ t('about.book.description') }}</p>
-              <a href="https://leanpub.com/u/juanitourquiza" target="_blank" rel="noopener noreferrer"
+              <a href="https://leanpub.com/u/juanitourquiza" (click)="analytics.trackBookClick('about')" target="_blank" rel="noopener noreferrer"
                  class="inline-flex items-center gap-1 text-sm font-medium hover:underline" style="color: var(--accent-blue);">
                 <span class="material-symbols-outlined text-base">open_in_new</span>{{ t('about.book.cta') }}
               </a>
@@ -176,9 +178,10 @@ import { LanguageService } from '../../core/services/language.service';
   `,
   styles: [`:host { display: block; }`]
 })
-export class AboutComponent implements OnInit {
+export class AboutComponent {
   private schemaService = inject(SchemaService);
-  private metaTagsService = inject(MetaTagsService);
+  private seo = inject(SeoService);
+  protected analytics = inject(GoogleAnalyticsService);
   private languageService = inject(LanguageService);
 
   stats = [
@@ -206,15 +209,15 @@ export class AboutComponent implements OnInit {
     return this.languageService.currentLang();
   }
 
-  ngOnInit(): void {
-    this.metaTagsService.updateMetaTags({
-      title: 'Sobre Mí — Juan Urquiza | Hackeruna',
-      description:
-        'Juan Urquiza: Ingeniero de Software Full-Stack y AI-Native con 15+ años de experiencia. Fundador de hackeruna.com, creador de Pulsai y autor de "Programar con IA".',
-      image: 'https://hackeruna.com/assets/hackeruna.png',
-      url: 'https://hackeruna.com/about',
-      type: 'profile',
+  constructor() {
+    effect(() => {
+      const page = this.seo.page();
+      if (page) this.addSchemas(page.lang);
     });
+  }
+
+  private addSchemas(lang: SeoLang): void {
+    const url = pageUrl(lang, '/about');
 
     this.schemaService.addMultipleSchemas([
       {
@@ -225,7 +228,7 @@ export class AboutComponent implements OnInit {
         jobTitle: 'Software Engineer · AI-Native Developer',
         description:
           'Ingeniero de Software Full-Stack e Ingeniero de Sistemas con Maestría en Redes de Comunicación y más de 15 años de experiencia. Fundador de hackeruna.com, creador de Pulsai y autor del libro "Programar con IA, Programar para la IA".',
-        url: 'https://hackeruna.com/about',
+        url,
         image: 'https://hackeruna.com/assets/hackeruna.png',
         email: 'j@hackeruna.com',
         address: { '@type': 'PostalAddress', addressLocality: 'Quito', addressCountry: 'EC' },
@@ -258,16 +261,12 @@ export class AboutComponent implements OnInit {
       {
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
-        mainEntity: { '@type': 'Person', name: 'Juan Urquiza', url: 'https://hackeruna.com/about' },
+        mainEntity: { '@type': 'Person', name: 'Juan Urquiza', url },
       },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://hackeruna.com' },
-          { '@type': 'ListItem', position: 2, name: 'Sobre Mí', item: 'https://hackeruna.com/about' },
-        ],
-      },
+      this.schemaService.breadcrumbs([
+        { name: lang === 'es' ? 'Inicio' : 'Home', url: pageUrl(lang) },
+        { name: lang === 'es' ? 'Sobre Mí' : 'About', url },
+      ]),
     ]);
   }
 }

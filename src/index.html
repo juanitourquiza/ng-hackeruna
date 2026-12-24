@@ -12,21 +12,13 @@
   <meta name="keywords"
     content="Juan Urquiza, Hackeruna, desarrollo AI-native, MCP, Model Context Protocol, Angular, Laravel, Symfony, blockchain, Solidity, ciberseguridad, pentesting, Pulsai, desarrollo web, Ecuador">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <link rel="canonical" href="https://hackeruna.com/">
-
-  <!-- Alternates de idioma -->
-  <link rel="alternate" hreflang="es" href="https://hackeruna.com/es">
-  <link rel="alternate" hreflang="en" href="https://hackeruna.com/en">
-  <link rel="alternate" hreflang="x-default" href="https://hackeruna.com/">
+  <!-- canonical, hreflang y og:url los pone MetaTagsService en cada página: este HTML es común a todas. -->
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://hackeruna.com/">
   <meta property="og:title" content="Hackeruna — Juan Urquiza | Desarrollo AI-Native, Web y Blockchain">
   <meta property="og:description" content="Blog y portafolio de Juan Urquiza: desarrollo AI-native (MCP, LLM), web full-stack, blockchain y ciberseguridad.">
   <meta property="og:image" content="https://hackeruna.com/assets/hackeruna.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="Hackeruna">
   <meta property="og:locale" content="es_ES">
   <meta property="og:locale:alternate" content="en_US">
@@ -35,7 +27,6 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@hackeruna">
   <meta name="twitter:creator" content="@hackeruna">
-  <meta name="twitter:url" content="https://hackeruna.com/">
   <meta name="twitter:title" content="Hackeruna — Juan Urquiza | Desarrollo AI-Native, Web y Blockchain">
   <meta name="twitter:description" content="Blog y portafolio de Juan Urquiza: desarrollo AI-native (MCP, LLM), web full-stack, blockchain y ciberseguridad.">
   <meta name="twitter:image" content="https://hackeruna.com/assets/hackeruna.png">
@@ -47,8 +38,7 @@
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
     gtag('config', 'G-RXGCTBC67S', {
-      send_page_view: false,  // Desactivar pageview automático, lo manejaremos con Angular Router
-      debug_mode: true  // Modo debug para ver eventos en consola (localhost y producción)
+      send_page_view: false  // Lo envía GoogleAnalyticsService en cada navegación
     });
   </script>
 

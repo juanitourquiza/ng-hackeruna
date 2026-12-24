@@ -1,7 +1,7 @@
-import { Component, signal, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { PROJECTS, Project, ProjectCategory } from '../../core/data/projects.data';
-import { MetaTagsService } from '../../core/services/meta-tags.service';
+import { GoogleAnalyticsService } from '../../core/services/google-analytics.service';
 
 type Filter = 'all' | ProjectCategory;
 
@@ -13,8 +13,8 @@ type Filter = 'all' | ProjectCategory;
   styleUrls: ['./portfolio.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PortfolioComponent implements OnInit {
-  private metaTagsService = inject(MetaTagsService);
+export class PortfolioComponent {
+  protected analytics = inject(GoogleAnalyticsService);
 
   projects = signal<Project[]>(PROJECTS);
   selectedCategory = signal<Filter>('all');
@@ -27,16 +27,6 @@ export class PortfolioComponent implements OnInit {
     { key: 'blockchain', labelKey: 'portfolio.blockchain' },
     { key: 'pwa', labelKey: 'portfolio.pwa' },
   ];
-
-  ngOnInit(): void {
-    this.metaTagsService.updateMetaTags({
-      title: 'Portafolio de Proyectos — Juan Urquiza | Hackeruna',
-      description:
-        'Proyectos de Juan Urquiza: plataformas AI-native (Pulsai, ShipFrame), sistemas empresariales, dApps blockchain y aplicaciones web/PWA con Angular, Laravel, Symfony y .NET.',
-      url: 'https://hackeruna.com/portfolio',
-      type: 'website',
-    });
-  }
 
   selectCategory(category: Filter): void {
     this.selectedCategory.set(category);

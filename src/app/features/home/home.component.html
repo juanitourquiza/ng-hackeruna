@@ -27,13 +27,20 @@
 
           <!-- Recent Posts -->
           <div class="col-span-1 md:col-span-2 lg:col-span-3">
+            @if (category(); as current) {
+            <h1 class="text-sm font-mono uppercase tracking-widest pb-2 mb-8"
+              style="color: var(--text-primary); border-bottom: 2px solid var(--accent-blue);">
+              {{ current.name }}
+            </h1>
+            } @else {
             <h2 class="text-sm font-mono uppercase tracking-widest pb-2 mb-8"
               style="color: var(--text-primary); border-bottom: 2px solid var(--accent-blue);">
               {{ t('home.recentPosts') }}
             </h2>
+            }
 
             <!-- Category Filter -->
-            <app-category-filter (categorySelected)="onCategorySelected($event)"></app-category-filter>
+            <app-category-filter [activeSlug]="category()?.slug ?? null"></app-category-filter>
 
             @if (loading()) {
             <app-skeleton-loader type="post-list"></app-skeleton-loader>
@@ -47,7 +54,7 @@
             </div>
             }
 
-            @if (!loading() && recentPosts().length === 0) {
+            @if (!loading() && !error() && recentPosts().length === 0) {
             <div class="text-center py-12" style="color: var(--text-secondary);">
               {{ t('search.noResults') }}
             </div>
@@ -61,7 +68,7 @@
                 class="inline-flex items-center px-8 py-3 text-sm font-medium rounded-full transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                 style="background-color: var(--accent-blue); color: white; box-shadow: 0 4px 12px rgba(0, 119, 255, 0.2);">
                 @if (!loadingMore()) {
-                <span>{{ t('home.viewAll') }}</span>
+                <span>{{ t('home.loadMore') }}</span>
                 }
                 @if (loadingMore()) {
                 <span class="flex items-center">
@@ -81,7 +88,7 @@
               <!-- Pagination Info -->
               @if (!hasMorePosts() && recentPosts().length > 0) {
               <div class="text-sm" style="color: var(--text-tertiary);">
-                {{ t('search.noResults') }}
+                {{ t('home.endOfList') }}
               </div>
               }
             </div>

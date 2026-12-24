@@ -3,6 +3,7 @@ import { Component, Input, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { WpPost } from '../../../core/models/wordpress.models';
+import { GoogleAnalyticsService } from '../../../core/services/google-analytics.service';
 import { LanguageService } from '../../../core/services/language.service';
 
 @Component({
@@ -14,9 +15,14 @@ import { LanguageService } from '../../../core/services/language.service';
 })
 export class PostCardComponent {
   private languageService = inject(LanguageService);
+  private analytics = inject(GoogleAnalyticsService);
 
   @Input({ required: true }) post!: WpPost;
   @Input() featured = false;
+
+  trackClick(): void {
+    this.analytics.trackPostClick(this.post.id, this.stripHtml(this.post.title.rendered));
+  }
 
   get featuredImage(): string {
     return this.post._embedded?.['wp:featuredmedia']?.[0]?.source_url ||

@@ -118,14 +118,24 @@ export class WordpressApiService {
    * Get all categories
    */
   getCategories(): Observable<WpCategory[]> {
-    const params = new HttpParams().set('per_page', '100');
+    const params = new HttpParams()
+      .set('per_page', '100')
+      .set('orderby', 'count')
+      .set('order', 'desc');
     return this.http.get<WpCategory[]>(`${this.apiUrl}/categories`, { params });
+  }
+
+  /**
+   * Get category by ID
+   */
+  getCategoryById(id: number): Observable<WpCategory> {
+    return this.http.get<WpCategory>(`${this.apiUrl}/categories/${id}`);
   }
 
   /**
    * Get category by slug
    */
-  getCategoryBySlug(slug: string): Observable<WpCategory> {
+  getCategoryBySlug(slug: string): Observable<WpCategory | undefined> {
     const params = new HttpParams().set('slug', slug);
     return this.http.get<WpCategory[]>(`${this.apiUrl}/categories`, { params }).pipe(
       map(categories => categories[0])

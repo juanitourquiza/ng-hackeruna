@@ -1,11 +1,22 @@
-import { Injectable, inject } from '@angular/core';
+import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { Subject } from 'rxjs';
+import { SITE_URL, SeoLang, pageUrl } from '../seo/site-url';
 
 export interface MetaTagsConfig {
   title: string;
   description: string;
+  lang: SeoLang;
+  /** Ruta sin idioma: `/post/x`, o vacío para la portada. */
+  path: string;
+  /** Idioma del original cuando esta página no tiene versión propia. */
+  canonicalLang?: SeoLang;
+  /** Idiomas en los que existe la página. */
+  languages?: SeoLang[];
+  noindex?: boolean;
   image?: string;
-  url?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   type?: string;
   author?: string;
   publishedTime?: string;
@@ -13,102 +24,111 @@ export interface MetaTagsConfig {
   tags?: string[];
 }
 
+const DEFAULT_IMAGE = `${SITE_URL}/assets/hackeruna.png`;
+const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1';
+const ROBOTS_NOINDEX = 'noindex, follow';
+
+/** Etiquetas que solo valen para la página que las puso. */
+const PAGE_TAGS = [
+  'property="article:published_time"',
+  'property="article:modified_time"',
+  'property="article:author"',
+  'property="article:tag"',
+  'property="og:image:width"',
+  'property="og:image:height"',
+  'name="keywords"'
+];
+
 @Injectable({
   providedIn: 'root'
 })
 export class MetaTagsService {
   private meta = inject(Meta);
   private titleService = inject(Title);
+  private document = inject(DOCUMENT);
+
+  /** Ruta cuyos metadatos ya están puestos. Analytics la usa para no enviar el título anterior. */
+  readyPathname: string | null = null;
+  readonly ready$ = new Subject<string>();
 
   updateMetaTags(config: MetaTagsConfig): void {
-    // Título de la página
+    const canonicalLang = config.canonicalLang ?? config.lang;
+    const canonical = pageUrl(canonicalLang, config.path);
+    const image = config.image || DEFAULT_IMAGE;
+
+    this.clearPageTags();
     this.titleService.setTitle(config.title);
+    this.document.documentElement.lang = config.lang;
 
-    // Meta tags básicos
     this.updateTag('description', config.description);
-    this.updateTag('author', config.author || 'Hackeruna');
+    this.updateTag('author', config.author || 'Juan Urquiza');
+    this.updateTag('robots', config.noindex ? ROBOTS_NOINDEX : ROBOTS_INDEX);
 
-    // Open Graph (Facebook)
+    this.setLink('canonical', canonical);
+    if (!config.noindex && canonicalLang === config.lang) {
+      const languages = config.languages ?? ['es', 'en'];
+      languages.forEach(lang => this.setLink('alternate', pageUrl(lang, config.path), lang));
+      this.setLink('alternate', pageUrl('es', config.path), 'x-default');
+    }
+
     this.updateTag('og:title', config.title, 'property');
     this.updateTag('og:description', config.description, 'property');
-    this.updateTag('og:type', config.type || 'article', 'property');
+    this.updateTag('og:type', config.type || 'website', 'property');
     this.updateTag('og:site_name', 'Hackeruna', 'property');
-    
-    if (config.url) {
-      this.updateTag('og:url', config.url, 'property');
-    }
-    
-    if (config.image) {
-      this.updateTag('og:image', config.image, 'property');
-      this.updateTag('og:image:alt', config.title, 'property');
-      this.updateTag('og:image:width', '1200', 'property');
-      this.updateTag('og:image:height', '630', 'property');
+    this.updateTag('og:url', canonical, 'property');
+    this.updateTag('og:locale', config.lang === 'es' ? 'es_ES' : 'en_US', 'property');
+    this.updateTag('og:locale:alternate', config.lang === 'es' ? 'en_US' : 'es_ES', 'property');
+    this.updateTag('og:image', image, 'property');
+    this.updateTag('og:image:alt', config.title, 'property');
+    if (config.imageWidth && config.imageHeight) {
+      this.updateTag('og:image:width', String(config.imageWidth), 'property');
+      this.updateTag('og:image:height', String(config.imageHeight), 'property');
     }
 
-    // Twitter Cards
     this.updateTag('twitter:card', 'summary_large_image');
     this.updateTag('twitter:site', '@hackeruna');
     this.updateTag('twitter:creator', '@hackeruna');
+    this.updateTag('twitter:url', canonical);
     this.updateTag('twitter:title', config.title);
     this.updateTag('twitter:description', config.description);
-    
-    if (config.image) {
-      this.updateTag('twitter:image', config.image);
-    }
+    this.updateTag('twitter:image', image);
 
-    // Article specific tags
     if (config.type === 'article') {
-      if (config.publishedTime) {
-        this.updateTag('article:published_time', config.publishedTime, 'property');
-      }
-      if (config.modifiedTime) {
-        this.updateTag('article:modified_time', config.modifiedTime, 'property');
-      }
-      if (config.author) {
-        this.updateTag('article:author', config.author, 'property');
-      }
-      if (config.tags && config.tags.length > 0) {
-        // Agregar tags como keywords
-        this.updateTag('keywords', config.tags.join(', '));
-        
-        // Agregar cada tag como article:tag
-        config.tags.forEach((tag, index) => {
-          this.updateTag(`article:tag`, tag, 'property');
-        });
-      }
+      this.updateTag('article:published_time', config.publishedTime, 'property');
+      this.updateTag('article:modified_time', config.modifiedTime, 'property');
+      this.updateTag('article:author', config.author, 'property');
+      this.updateTag('keywords', config.tags?.join(', '));
+      config.tags?.forEach(tag => this.meta.addTag({ property: 'article:tag', content: tag }, true));
     }
+
+    this.readyPathname = `/${config.lang}${config.path}`;
+    this.ready$.next(this.readyPathname);
   }
 
-  updateHomeMetaTags(): void {
-    const config: MetaTagsConfig = {
-      title: 'Hackeruna - Tecnología, Programación y Desarrollo',
-      description: 'Blog de tecnología, programación, desarrollo web, blockchain y tutoriales. Aprende sobre Angular, Laravel, React, Node.js y más.',
-      image: 'https://hackeruna.com/assets/hackeruna.png',
-      url: 'https://hackeruna.com',
-      type: 'website'
-    };
-    this.updateMetaTags(config);
+  /** Quita lo que pertenece a la página que se abandona. */
+  reset(): void {
+    this.clearPageTags();
+    this.updateTag('robots', ROBOTS_INDEX);
+    this.readyPathname = null;
   }
 
-  clearMetaTags(): void {
-    // Limpiar tags específicos de artículos
-    this.meta.removeTag('property="article:published_time"');
-    this.meta.removeTag('property="article:modified_time"');
-    this.meta.removeTag('property="article:author"');
-    this.meta.removeTag('property="article:tag"');
-    this.meta.removeTag('name="keywords"');
+  private clearPageTags(): void {
+    PAGE_TAGS.forEach(selector => this.meta.getTags(selector).forEach(tag => tag.remove()));
+    this.document.head
+      .querySelectorAll('link[rel="canonical"], link[rel="alternate"][hreflang]')
+      .forEach(link => link.remove());
   }
 
-  private updateTag(name: string, content: string, attribute: string = 'name'): void {
+  private setLink(rel: string, href: string, hreflang?: string): void {
+    const link = this.document.createElement('link');
+    link.setAttribute('rel', rel);
+    if (hreflang) link.setAttribute('hreflang', hreflang);
+    link.setAttribute('href', href);
+    this.document.head.appendChild(link);
+  }
+
+  private updateTag(name: string, content: string | undefined, attribute: 'name' | 'property' = 'name'): void {
     if (!content) return;
-
-    const selector = `${attribute}="${name}"`;
-    const existingTag = this.meta.getTag(selector);
-
-    if (existingTag) {
-      this.meta.updateTag({ [attribute]: name, content });
-    } else {
-      this.meta.addTag({ [attribute]: name, content });
-    }
+    this.meta.updateTag({ [attribute]: name, content });
   }
 }
