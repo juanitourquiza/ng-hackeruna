@@ -1,139 +1,111 @@
 <ng-container *transloco="let t">
-  <main class="py-0">
-    <div class="w-full">
-
-      <!-- Featured Post -->
-      <div class="relative w-full mb-12">
-        @if (featuredPost()) {
-        <app-post-card [post]="featuredPost()!" [featured]="true"></app-post-card>
-        }
-
-        @if (loading() && !featuredPost()) {
-        <app-skeleton-loader type="post-featured"></app-skeleton-loader>
-        }
+  @if (lead(); as main) {
+    <div class="w" style="overflow: clip">
+      <h1 class="solo-lector">{{ t('seo.home.title') }}</h1>
+      <p class="gran viva" aria-hidden="true">HACKERUNA</p>
+      <div class="fecha">
+        <span>{{ today() }}</span>
+        <span>{{ t('home.issue', { n: latest()?.total }) }}</span>
+        <span>{{ t('home.place') }}</span>
       </div>
-
-      <!-- Error Message -->
-      @if (error()) {
-      <div
-        class="bg-red-100 dark:bg-red-900 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-200 px-4 py-3 rounded mb-8">
-        {{ error() }}
-      </div>
-      }
-
-      <!-- Main Content Grid -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
-
-          <!-- Recent Posts -->
-          <div class="col-span-1 md:col-span-2 lg:col-span-3">
-            @if (category(); as current) {
-            <h1 class="text-sm font-mono uppercase tracking-widest pb-2 mb-8"
-              style="color: var(--text-primary); border-bottom: 2px solid var(--accent-blue);">
-              {{ current.name }}
-            </h1>
-            } @else {
-            <h2 class="text-sm font-mono uppercase tracking-widest pb-2 mb-8"
-              style="color: var(--text-primary); border-bottom: 2px solid var(--accent-blue);">
-              {{ t('home.recentPosts') }}
-            </h2>
-            }
-
-            <!-- Category Filter -->
-            <app-category-filter [activeSlug]="category()?.slug ?? null"></app-category-filter>
-
-            @if (loading()) {
-            <app-skeleton-loader type="post-list"></app-skeleton-loader>
-            }
-
-            @if (!loading()) {
-            <div class="space-y-16">
-              @for (post of recentPosts(); track post.id) {
-              <app-post-card [post]="post"></app-post-card>
-              }
-            </div>
-            }
-
-            @if (!loading() && !error() && recentPosts().length === 0) {
-            <div class="text-center py-12" style="color: var(--text-secondary);">
-              {{ t('search.noResults') }}
-            </div>
-            }
-
-            <!-- Load More Button -->
-            @if (!loading() && recentPosts().length > 0) {
-            <div class="mt-12 mb-20 text-center">
-              @if (hasMorePosts()) {
-              <button (click)="loadMorePosts()" [disabled]="loadingMore()"
-                class="inline-flex items-center px-8 py-3 text-sm font-medium rounded-full transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
-                style="background-color: var(--accent-blue); color: white; box-shadow: 0 4px 12px rgba(0, 119, 255, 0.2);">
-                @if (!loadingMore()) {
-                <span>{{ t('home.loadMore') }}</span>
-                }
-                @if (loadingMore()) {
-                <span class="flex items-center">
-                  <svg class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none"
-                    viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                    </path>
-                  </svg>
-                  {{ t('common.loading') }}
-                </span>
-                }
-              </button>
-              }
-
-              <!-- Pagination Info -->
-              @if (!hasMorePosts() && recentPosts().length > 0) {
-              <div class="text-sm" style="color: var(--text-tertiary);">
-                {{ t('home.endOfList') }}
-              </div>
-              }
-            </div>
-            }
-          </div>
-
-          <!-- Trending Sidebar - Deferred Loading -->
-          <div class="col-span-1 md:col-span-1 lg:col-span-1">
-            @defer (on viewport; prefetch on idle) {
-            <app-trending-sidebar></app-trending-sidebar>
-            } @placeholder {
-            <app-skeleton-loader type="sidebar"></app-skeleton-loader>
-            }
-          </div>
-        </div>
-      </div>
-
-      <!-- Featured Projects Section -->
-      @defer (on viewport; prefetch on idle) {
-      <app-featured-projects></app-featured-projects>
-      } @placeholder {
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="h-64 bg-gray-200 dark:bg-gray-700 animate-pulse rounded-lg"></div>
-      </div>
-      }
-
-      <!-- Popular Tutorials Section -->
-      @defer (on viewport; prefetch on idle) {
-      <app-popular-tutorials></app-popular-tutorials>
-      } @placeholder {
-      <div class="py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="h-48 bg-gray-200 dark:bg-gray-700 animate-pulse rounded-lg"></div>
-        </div>
-      </div>
-      }
-
-      <!-- Mi Stack Section (reemplaza Recursos Útiles) -->
-      @defer (on viewport; prefetch on idle) {
-      <app-tech-stack></app-tech-stack>
-      } @placeholder {
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="h-64 bg-gray-200 dark:bg-gray-700 animate-pulse rounded-lg"></div>
-      </div>
-      }
     </div>
-  </main>
+
+    <section class="w portada">
+      <div class="g12 arriba">
+        <div class="c7 pila">
+          <p class="meta">
+            @if (main.topic; as topic) { <a [routerLink]="['/', lang(), 'category', topic.slug]">{{ topic.name }}</a> }
+            <time [attr.datetime]="main.date.slice(0, 10)">{{ formatDate(main.date, lang(), 'long') }}</time>
+          </p>
+          <h2 class="t0"><a [routerLink]="['/', lang(), 'post', main.slug]" (click)="analytics.trackPostClick(main.id, main.title)">{{ main.title }}</a></h2>
+          @if (main.excerpt) { <p class="dek">{{ main.excerpt }}</p> }
+          <a class="bt" [routerLink]="['/', lang(), 'post', main.slug]" (click)="analytics.trackPostClick(main.id, main.title)">{{ t('home.read') }}</a>
+        </div>
+        <a class="c5 foto" [routerLink]="['/', lang(), 'post', main.slug]" tabindex="-1" aria-hidden="true">
+          <app-picture [picture]="main.picture" [priority]="true" sizes="(max-width: 1000px) 92vw, 40vw" />
+        </a>
+      </div>
+    </section>
+
+    <section class="w cierre">
+      <div class="regla cabsec"><h2 class="t1">{{ t('home.latest') }}</h2><a [routerLink]="['/', lang(), 'archive']">{{ t('home.allNews') }}</a></div>
+      @for (card of rest(); track card.id) { <article [appNews]="card"></article> }
+    </section>
+
+    <section class="cian portal" aria-labelledby="destacado">
+      <div class="w portal-dentro">
+        <div class="g12 medio">
+          <div class="c6 pila">
+            <p class="sello">{{ t('label.project') }}</p>
+            <h2 class="t0" id="destacado">{{ featured.own[lang()].headline }}</h2>
+            <p class="dek">{{ featured[lang()].description }}</p>
+            <div class="filas">
+              <a class="bt" [routerLink]="['/', lang(), 'portfolio', featured.slug]" (click)="analytics.trackProjectClick(featured.title, 'case', 'home')">{{ t('home.readCase') }}</a>
+              <a class="bt linea" [href]="featured.link" target="_blank" rel="noopener" (click)="analytics.trackProjectClick(featured.title, 'demo', 'home')">{{ t('home.goTo', { host: featured.own.host }) }}</a>
+            </div>
+          </div>
+          <div class="c6 pila">
+            <img class="captura" [src]="featured.own.image" [alt]="t('case.screenshot', { name: featured.title })" width="1280" height="800" loading="lazy">
+            <dl class="datos">
+              @for (stat of featured.own[lang()].stats; track stat[0]) { <div class="dato"><dt class="t1">{{ stat[0] }}</dt><dd>{{ stat[1] }}</dd></div> }
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    @if (data()?.security?.length) {
+      <section class="w sec">
+        <div class="cabsec"><h2 class="t1">{{ t('home.patch') }}</h2><a [routerLink]="['/', lang(), 'category', 'seguridad-informatica']">{{ t('home.security') }}</a></div>
+        @for (item of data()!.security; track item.card.id) {
+          <article class="cvss fo">
+            <b class="cifra" role="img" [attr.aria-label]="t('home.severity', { score: item.score })">{{ item.score }}</b>
+            <div class="pila" style="gap: 10px">
+              <h3 class="t2"><a [routerLink]="['/', lang(), 'post', item.card.slug]" (click)="analytics.trackPostClick(item.card.id, item.card.title)">{{ item.card.title }}</a></h3>
+              @if (item.card.excerpt) { <p class="gris">{{ item.card.excerpt }}</p> }
+            </div>
+            <a class="foto" [routerLink]="['/', lang(), 'post', item.card.slug]" tabindex="-1" aria-hidden="true"><app-picture [picture]="item.card.picture" sizes="(max-width: 760px) 92vw, 300px" /></a>
+          </article>
+        }
+      </section>
+    }
+
+    <section class="w cierre">
+      <div class="regla cabsec"><h2 class="t1">{{ t('home.building') }}</h2><a [routerLink]="['/', lang(), 'portfolio']">{{ t('home.allProjects', { n: projectCount }) }}</a></div>
+      <div class="obras">@for (project of others; track project.id) { <article [appProject]="project" location="home"></article> }</div>
+    </section>
+
+    @if (data()?.years?.length) {
+      <section class="fondo2">
+        <div class="w sec">
+          <div class="cabsec"><h2 class="t1">{{ t('home.archive') }}</h2><p class="gris">{{ t('home.archiveNote', { total: latest()?.total }) }}</p></div>
+          <nav class="anios" [style.--n]="data()!.years.length" [attr.aria-label]="t('home.perYear')">
+            @for (y of data()!.years; track y.year) {
+              <a [routerLink]="['/', lang(), 'archive', y.year]" [attr.aria-label]="t('home.yearCount', { year: y.year, count: y.count })">
+                <span>{{ y.count }}</span><i class="crece" [style.height.%]="(y.count / busiest()) * 78"></i>'{{ (y.year + '').slice(2) }}
+              </a>
+            }
+          </nav>
+          <div class="g12" style="margin-top: clamp(32px, 4vw, 60px)">
+            @for (item of data()!.rescued; track item.label) {
+              <article class="c4 pila" style="gap: 8px">
+                <a class="foto" style="width: 100%; margin-bottom: 8px" [routerLink]="['/', lang(), 'post', item.card.slug]" tabindex="-1" aria-hidden="true"><app-picture [picture]="item.card.picture" sizes="(max-width: 1000px) 92vw, 30vw" /></a>
+                <p class="gris">{{ t('home.' + item.label, { year: year(item.card.date) }) }}</p>
+                <h3 class="t3"><a [routerLink]="['/', lang(), 'post', item.card.slug]" (click)="analytics.trackPostClick(item.card.id, item.card.title)">{{ item.card.title }}</a></h3>
+              </article>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <section class="cian">
+      <div class="w sec"><div class="g12 fin">
+        <div class="c8 pila"><p class="sello">{{ t('label.work') }}</p><h2 class="t0">{{ t('home.ctaTitle') }}</h2></div>
+        <div class="c4 pila"><p>{{ t('home.ctaText') }}</p><a class="bt" [routerLink]="['/', lang(), 'services']">{{ t('home.seeServices') }}</a></div>
+      </div></div>
+    </section>
+  } @else {
+    <app-not-found [failed]="true" />
+  }
 </ng-container>

@@ -3,9 +3,8 @@
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Angular](https://img.shields.io/badge/Angular-22-red)](https://angular.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8)](https://tailwindcss.com/)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-green)](https://hackeruna.com)
-[![Versión](https://img.shields.io/badge/versión-2.2.0-blueviolet)](https://github.com/juanitourquiza/ng-hackeruna/tags)
+[![Versión](https://img.shields.io/badge/versión-3.0.0-blueviolet)](https://github.com/juanitourquiza/ng-hackeruna/tags)
 
 > Frontend moderno en Angular 22 para [Hackeruna.com](https://hackeruna.com) — el blog de tecnología **y portafolio** de Juan Urquiza, con WordPress como CMS headless. Sistema de diseño dark-tech y optimización SEO/AEO/GEO.
 
@@ -17,15 +16,20 @@
 
 [🇺🇸 English Version](./README.md)
 
-## ✨ Novedades en v2.2.0
+## ✨ Novedades de la v3.0.0
 
-- 🚀 **Angular 22** + **TypeScript 6.0** — core actualizado
-- 🎨 **Sistema de diseño dark-tech** — nuevo look tipo terminal (claro/oscuro), tarjetas de proyecto *branded*, sección "Mi Stack", footer fijo (sticky) rediseñado
-- 🧩 **Portafolio renovado** — fuente única de datos de proyectos (Pulsai, ShipFrame, Kupyo, GreenWay/Herald, medicProof, KipuBank…), categoría **AI**, sin imágenes repetidas
-- 👤 **Página About** reescrita desde el CV — perfil, métricas, línea de tiempo profesional, libro, Schema.org enriquecido (Person + Book)
-- 🔎 **SEO / AEO / GEO** — grafo JSON-LD (WebSite + Person + Organization), canonical + hreflang, `robots.txt` (crawlers de IA), `sitemap.xml`, `llms.txt`
-- 🌐 **Multiidioma** (Español e Inglés) con Transloco + traducciones con IA (GPT-4o-mini)
-- 💬 **Comentarios Giscus** integrados con GitHub Discussions
+- 📰 **Rediseño "La edición de hoy"**: papel y tinta para el periodismo, cian sólido para el trabajo de Juan; los estilos viven en `src/styles.scss` (sin Tailwind)
+- ⚡ **Páginas generadas**: cada artículo, tema, año y proyecto se genera como HTML con `@angular/ssr`; `sitemap.xml` sale de esas páginas
+- 🆕 **Páginas nuevas**: servicios, libro, una por proyecto, archivo por año y un 404 real
+- 🔎 **SEO / AEO**: canonical, hreflang y datos estructurados por página, legibles sin JavaScript
+- 📐 **Manual de marca y diseño de referencia**: [`docs/marca`](docs/marca/README.md) y [`docs/diseno`](docs/diseno/README.md)
+
+```bash
+npm run content     # descarga el contenido de WordPress (antes de start o build; --full renueva las traducciones)
+npm start
+npm run build:prod  # genera el sitio y falla si falta algún artículo
+npx vitest run
+```
 
 > ℹ️ **Requisito de Node:** Angular 22 requiere Node.js `^20.19`, `^22.12` o `^24`. Node 26 **no** está soportado aún — usa Node 22 o 24 (`nvm use 22`).
 

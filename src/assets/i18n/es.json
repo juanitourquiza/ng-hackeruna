@@ -1,20 +1,20 @@
 {
   "seo": {
     "home": {
-      "title": "Hackeruna — Juan Urquiza | Desarrollo AI-Native, Web y Blockchain",
-      "description": "Blog y portafolio de Juan Urquiza: desarrollo AI-native (MCP, LLM), web full-stack (Angular, Laravel, Symfony), blockchain y ciberseguridad. Tutoriales, proyectos y análisis técnicos."
+      "title": "Hackeruna: noticias de tecnología, IA y desarrollo web",
+      "description": "La revista técnica de Juan Urquiza: noticias y tutoriales de IA, desarrollo web y seguridad, contados por alguien que construye software."
     },
     "category": {
       "title": "{{ name }}: noticias y tutoriales | Hackeruna",
       "description": "Noticias, tutoriales y análisis sobre {{ name }} en Hackeruna, la revista técnica de Juan Urquiza."
     },
     "search": {
-      "title": "Resultados de búsqueda | Hackeruna",
+      "title": "Buscar en Hackeruna",
       "description": "Busca noticias, tutoriales y análisis en el archivo de Hackeruna."
     },
     "portfolio": {
-      "title": "Portafolio de Proyectos — Juan Urquiza | Hackeruna",
-      "description": "Proyectos de Juan Urquiza: plataformas AI-native (Pulsai, ShipFrame), sistemas empresariales, dApps blockchain y aplicaciones web/PWA con Angular, Laravel, Symfony y .NET."
+      "title": "Proyectos de Juan Urquiza | Hackeruna",
+      "description": "Pulsai, MiTimbra, Agendugo, ShipFrame y doce proyectos más: IA, facturación, reservas, sistemas de empresa, blockchain y web."
     },
     "about": {
       "title": "Sobre Mí — Juan Urquiza | Hackeruna",
@@ -25,8 +25,8 @@
       "description": "Escribe a Juan Urquiza para proyectos de IA y MCP, desarrollo web, seguridad o blockchain, o para enviar sugerencias a Hackeruna."
     },
     "author": {
-      "title": "Autor | Hackeruna",
-      "description": "Artículos publicados en Hackeruna por este autor."
+      "title": "Artículos de Juan Urquiza | Hackeruna",
+      "description": "Últimos artículos de Juan Urquiza, ingeniero de software y fundador de Hackeruna."
     },
     "privacy": {
       "title": "Política de Privacidad | Hackeruna",
@@ -35,169 +35,316 @@
     "terms": {
       "title": "Términos y Condiciones | Hackeruna",
       "description": "Condiciones de uso de Hackeruna: propiedad intelectual, contenido de terceros, comentarios, publicidad y ley aplicable."
+    },
+    "archive": {
+      "title": "Todas las noticias | Hackeruna",
+      "description": "Más de 700 artículos de tecnología, desarrollo web, IA y seguridad publicados en Hackeruna desde 2010."
+    },
+    "year": {
+      "title": "Archivo de {{ year }} | Hackeruna",
+      "description": "Los {{ total }} artículos que Hackeruna publicó en {{ year }}."
+    },
+    "services": {
+      "title": "Servicios de IA, MCP y desarrollo web | Juan Urquiza",
+      "description": "Servidores MCP, integración de IA, plataformas web, seguridad y blockchain. Trabaja con Juan Urquiza, ingeniero de software en Quito, Ecuador."
+    },
+    "book": {
+      "title": "Programar con IA, Programar para la IA | Libro de Juan Urquiza",
+      "description": "Guía para construir desde cero una aplicación completa con IA: un servidor MCP que conecta datos reales a Claude, ChatGPT o Gemini."
     }
   },
   "nav": {
     "home": "Inicio",
-    "about": "Sobre Mí",
-    "portfolio": "Portafolio",
+    "news": "Noticias",
+    "projects": "Proyectos",
+    "services": "Servicios",
+    "book": "Libro",
+    "about": "Sobre mí",
     "contact": "Contacto",
-    "search": "Buscar...",
-    "searchPlaceholder": "Buscar en Hackeruna.com"
-  },
-  "header": {
-    "toggleTheme": "Cambiar tema",
-    "switchLanguage": "Switch to English"
+    "search": "Buscar",
+    "menu": "Menú",
+    "main": "Principal",
+    "homeLabel": "Hackeruna, inicio",
+    "theme": "Cambiar entre claro y oscuro",
+    "switchLanguage": "Switch to English",
+    "otherLanguage": "English",
+    "skip": "Saltar al contenido",
+    "breadcrumb": "Migas de pan"
   },
   "home": {
-    "allCategories": "Todos",
-    "loadMore": "Cargar más artículos",
-    "endOfList": "No hay más artículos",
-    "categoryNotFound": "Esta categoría no existe",
-    "featuredPost": "Artículo Destacado",
-    "recentPosts": "Artículos Recientes",
-    "mostRead": "Más Leídas",
-    "featuredProjects": "Proyectos Destacados",
-    "popularTutorials": "Tutoriales Populares",
-    "usefulResources": "Recursos Útiles",
-    "viewAll": "Ver todo",
-    "viewPortfolio": "Ver Portafolio",
-    "onThisDay": "Un día como hoy",
-    "randomPicks": "Curiosidades",
-    "publishedIn": "Publicado en {{ year }}",
-    "fromArchive": "Del archivo · {{ year }}",
-    "yearsAgo": "hace {{ years }} años",
-    "yearAgo": "hace 1 año"
+    "issue": "Artículo n.º {{ n }}",
+    "place": "Quito, Ecuador",
+    "read": "Leer el artículo",
+    "latest": "Lo último",
+    "allNews": "Todas las noticias",
+    "readCase": "Leer el caso",
+    "goTo": "Ir a {{ host }}",
+    "patch": "Parchea esto primero",
+    "security": "Seguridad informática",
+    "severity": "Gravedad CVSS {{ score }} de 10",
+    "building": "Lo que construyo",
+    "allProjects": "Los {{ n }} proyectos",
+    "archive": "Dieciséis años de archivo",
+    "archiveNote": "{{ total }} artículos desde septiembre de 2010",
+    "perYear": "Artículos publicados por año",
+    "yearCount": "{{ year }}: {{ count }} artículos",
+    "onThisDay": "Un día como hoy, {{ year }}",
+    "fromArchive": "Del archivo, {{ year }}",
+    "mostRead": "Lo más leído, {{ year }}",
+    "ctaTitle": "¿Tienes un producto que necesita IA de verdad?",
+    "ctaText": "Servidores MCP, integración de modelos, plataformas web y revisión de seguridad.",
+    "seeServices": "Ver servicios"
+  },
+  "label": {
+    "project": "Proyecto de Juan",
+    "work": "Trabaja con Juan",
+    "book": "Libro de Juan"
+  },
+  "list": {
+    "allNews": "Todas las noticias",
+    "allDek": "IA, desarrollo web, seguridad y herramientas, de lo más nuevo a lo más antiguo.",
+    "year": "Archivo de {{ year }}",
+    "count": "{{ total }} artículos",
+    "countOne": "1 artículo",
+    "topics": "Temas",
+    "years": "Años",
+    "allTopics": "Todos los temas",
+    "older": "Artículos anteriores",
+    "author": "Autor",
+    "authorDek": "Ingeniero de software full-stack con más de 15 años de experiencia. Fundador de Hackeruna, creador de Pulsai y autor de \"Programar con IA, Programar para la IA\".",
+    "authorCta": "Conocer su trayectoria",
+    "ctaTitle": "¿Tu plataforma web necesita manos expertas?",
+    "ctaText": "Angular, Laravel, Symfony y .NET, de la arquitectura al despliegue."
   },
   "post": {
-    "notFound": "Este artículo no existe",
-    "loadError": "No se pudo cargar el artículo",
     "by": "Por",
-    "published": "Publicado",
-    "views": "vistas",
-    "readMore": "Leer más",
-    "comments": "Comentarios",
-    "commentsDescription": "Comparte tus ideas, preguntas o sugerencias. Los comentarios se gestionan a través de GitHub Discussions.",
-    "backToHome": "Volver al inicio",
-    "relatedPosts": "Artículos Relacionados",
+    "updated": "Actualizado el {{ date }}",
+    "minutes": "{{ n }} min de lectura",
+    "inThis": "En este artículo",
     "share": "Compartir",
-    "translatedBy": "Traducido automáticamente",
-    "viewOriginal": "Ver original en español"
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "comments": "Comentarios",
+    "commentsNote": "Se publican con tu cuenta de GitHub.",
+    "next": "Sigue leyendo"
   },
   "search": {
-    "title": "Resultados de búsqueda",
-    "resultsFor": "Resultados para",
-    "noResults": "No se encontraron resultados",
-    "tryAgain": "Intenta con otros términos de búsqueda"
-  },
-  "about": {
-    "title": "Sobre Mí",
-    "subtitle": "Ingeniero de Software · AI-Native · Ciberseguridad",
-    "profileDescription": "Ingeniero de Software Full-Stack e Ingeniero de Sistemas con Maestría en Redes de Comunicación y más de 15 años construyendo soluciones web, móviles y AI-native para banca, gobierno, telecomunicaciones e inmobiliario. Fundador de hackeruna.com y creador de Pulsai. Autor del libro \"Programar con IA, Programar para la IA\".",
-    "portfolio": "Portafolio",
-    "experience": {
-      "title": "Experiencia y Especialización",
-      "webDev": {
-        "title": "Full-Stack Web",
-        "description": "Angular, React, Vue.js en frontend; Symfony, Laravel y API Platform en backend. Arquitecturas escalables, SPA, PWA y APIs REST para banca y gobierno."
-      },
-      "blockchain": {
-        "title": "Blockchain & Web3",
-        "description": "Smart contracts en Solidity sobre Ethereum, dApps y Zero-Knowledge Proofs con Noir para privacidad verificable."
-      },
-      "zkProofs": {
-        "title": "ZK-Proofs",
-        "description": "Implementación de Zero-Knowledge Proofs para privacidad y escalabilidad. Conocimiento en zkSNARKs, zkSTARKs y protocolos de consenso."
-      },
-      "ai": {
-        "title": "AI-Native & MCP",
-        "description": "Servidores Model Context Protocol (MCP), integración de LLM (Claude, ChatGPT, Gemini), OAuth y prompt engineering. Desarrollo de productos donde la IA es el núcleo."
-      },
-      "security": {
-        "title": "Ciberseguridad",
-        "description": "Pentesting con Kali Linux, OWASP, Metasploit, escaneo de vulnerabilidades y seguridad de aplicaciones web y wireless."
-      }
-    },
-    "blog": {
-      "title": "Sobre Hackeruna",
-      "intro": "Hackeruna es mi espacio personal para compartir conocimiento sobre tecnología, programación, blockchain y desarrollo web. Aquí encontrarás:",
-      "items": {
-        "tutorials": "<strong>Tutoriales prácticos</strong> con código real y ejemplos funcionales",
-        "analysis": "<strong>Análisis profundos</strong> de tecnologías emergentes y tendencias",
-        "opensource": "<strong>Proyectos open source</strong> y código que puedes usar en tus aplicaciones",
-        "guides": "<strong>Guías de desarrollo</strong> para principiantes y avanzados"
-      },
-      "goal": "Mi objetivo es hacer que la tecnología compleja sea accesible para todos, compartiendo mi experiencia y aprendizaje continuo en el mundo del desarrollo."
-    },
-    "techStack": "Stack Tecnológico",
-    "cta": {
-      "title": "¿Quieres colaborar o tienes un proyecto en mente?",
-      "subtitle": "Estoy siempre abierto a nuevas oportunidades y colaboraciones interesantes.",
-      "button": "Contáctame"
-    },
-    "roleLine": "Fundador de hackeruna.com · Creador de Pulsai · Autor",
-    "experienceTimeline": "Trayectoria Profesional",
-    "present": "Actualidad",
-    "timeline": [
-      { "period": "2007 – Actualidad", "role": "Fundador & CEO", "org": "hackeruna.com", "detail": "Empresa y blog de tecnología enfocados en ciberseguridad, tecnologías emergentes y desarrollo. Productos web, móviles y AI-native para banca, gobierno y sector privado." },
-      { "period": "2020 – Actualidad", "role": "Líder de Desarrollo Web", "org": "PMV (E-channel)", "detail": "Lidero un equipo de 5 desarrolladores para banca, inmobiliario y agencias (Suzuki, Álvarez Bravo, Fideval). Stack: WordPress, Laravel, Angular, HubSpot, Shopify." },
-      { "period": "2020 – 2024", "role": "Desarrollador Full-Stack", "org": "Avalith", "detail": "Banco BBVA (transferencias y fidelización con Angular/Symfony), app móvil LLevox (React Native + Laravel), e-commerce MercadoShops (ReactJS) y API DynamicTours (Symfony)." },
-      { "period": "2017 – 2020", "role": "Jefe de Tecnología", "org": "Dream (Agencia)", "detail": "Lideré los sitios de la Corporación Nacional de Telecomunicaciones (cnt.gob.ec) y proyectos para Metropolitan Touring." },
-      { "period": "2016 – 2017", "role": "Experto Nacional en QA", "org": "SRI", "detail": "Gestión de QA del proyecto CIAT: planes de calidad y pruebas, checklists, metodologías de migración y seguridad informática." },
-      { "period": "2007 – 2009", "role": "Director de Desarrollo Web", "org": "OIM", "detail": "Lideré el desarrollo de consuladovirtual.gov.ec y proyectos web para el Ministerio de Relaciones Exteriores del Ecuador." }
-    ],
-    "stats": {
-      "years": "Años de experiencia",
-      "projects": "Proyectos entregados",
-      "users": "Usuarios en Pulsai",
-      "book": "Libro publicado"
-    },
-    "book": {
-      "label": "Autor",
-      "title": "Programar con IA, Programar para la IA",
-      "description": "Guía para construir desde cero una aplicación AI-native completa: un servidor MCP que conecta datos reales a Claude, ChatGPT o Gemini con OAuth, integración de LLM y resúmenes proactivos.",
-      "cta": "Ver mis libros"
-    }
+    "title": "Buscar en Hackeruna",
+    "label": "¿Qué quieres encontrar?",
+    "submit": "Buscar",
+    "filter": "Filtrar resultados",
+    "all": "Todo",
+    "articles": "Artículos ({{ n }})",
+    "projects": "Proyectos ({{ n }})",
+    "none": "Nada con \"{{ q }}\". Prueba con menos palabras o con otro término.",
+    "loading": "Buscando…",
+    "more": "Más resultados"
   },
   "portfolio": {
-    "title": "Portafolio de Proyectos",
-    "subtitle": "Una selección de mis trabajos: plataformas AI-native, sistemas empresariales, dApps blockchain y aplicaciones web/PWA. Explora cada proyecto para conocer la experiencia y las tecnologías que utilizo.",
-    "allProjects": "Todos",
-    "webDev": "Desarrollo Web",
-    "fullstack": "Fullstack",
+    "title": "Dieciséis productos, de la banca a Galápagos",
+    "dek": "Plataformas con IA, sistemas de empresa y gobierno, blockchain y aplicaciones web.",
+    "work": "Trabajar conmigo",
+    "own": "Productos propios",
+    "others": "Clientes y otros proyectos",
+    "filter": "Filtrar proyectos",
+    "all": "Todos",
+    "ai": "IA",
+    "fullstack": "Full-stack",
+    "web": "Web",
     "blockchain": "Blockchain",
     "pwa": "PWA",
-    "viewProject": "Ver proyecto",
-    "noProjects": "No hay proyectos en esta categoría",
-    "viewDemo": "Ver Demo",
-    "viewCode": "Ver Código",
-    "ai": "IA / AI-Native"
+    "ctaTitle": "¿El siguiente es el tuyo?",
+    "ctaText": "Cuéntame qué necesitas construir y te digo cómo lo haría."
+  },
+  "case": {
+    "problem": "El problema",
+    "how": "Cómo funciona",
+    "what": "Qué es",
+    "built": "Construido con",
+    "visit": "Visitar el proyecto",
+    "code": "Ver el código",
+    "screenshot": "Página de inicio de {{ name }}",
+    "more": "Más proyectos"
+  },
+  "services": {
+    "title": "Construyo productos donde la IA hace trabajo real",
+    "dek": "Soy Juan Urquiza, ingeniero de software. Llevo más de 15 años entregando sistemas para banca, gobierno, telecomunicaciones e inmobiliario.",
+    "cta": "Contarme tu proyecto",
+    "example": "Ejemplo:",
+    "items": [
+      {
+        "name": "Servidores MCP e integración de IA",
+        "text": "Conecto tus sistemas con Claude, ChatGPT o Gemini para que consulten y actúen sobre datos reales.",
+        "detail": "Servidor MCP, OAuth, integración de modelos y prompt engineering.",
+        "path": "portfolio/pulsai",
+        "link": "Pulsai",
+        "after": ", con más de 130 herramientas."
+      },
+      {
+        "name": "Plataformas web",
+        "text": "Diseño, desarrollo y despliego aplicaciones completas, de la base de datos a la interfaz.",
+        "detail": "Angular, React y Vue en frontend. Symfony, Laravel y .NET en backend.",
+        "path": "portfolio/herald-greenway",
+        "link": "GreenWay Platform",
+        "after": ", ERP y CRM con .NET 8."
+      },
+      {
+        "name": "Revisión de seguridad",
+        "text": "Busco las fallas de tu aplicación antes de que las encuentre otra persona.",
+        "detail": "Pentesting con Kali Linux, OWASP y escaneo de vulnerabilidades web y wireless.",
+        "path": "category/seguridad-informatica",
+        "link": "lo que publico sobre seguridad",
+        "after": "."
+      },
+      {
+        "name": "Blockchain y privacidad verificable",
+        "text": "Contratos inteligentes y pruebas que demuestran un hecho sin revelar los datos.",
+        "detail": "Solidity sobre Ethereum y Zero-Knowledge Proofs con Noir.",
+        "path": "portfolio/medicproof",
+        "link": "medicProof",
+        "after": ", compras verificadas con facturas del SRI."
+      }
+    ],
+    "howTitle": "Cómo trabajamos",
+    "steps": [
+      {
+        "name": "Entender",
+        "text": "Una llamada para saber qué necesitas y qué ya tienes."
+      },
+      {
+        "name": "Proponer",
+        "text": "Alcance, plazos y precio por escrito."
+      },
+      {
+        "name": "Entregar",
+        "text": "Avances que puedes probar, hasta llegar a producción."
+      }
+    ],
+    "ctaTitle": "Cuéntame qué quieres construir",
+    "ctaText": "Escríbeme con dos líneas sobre tu proyecto. Yo leo y respondo.",
+    "write": "Escribir a Juan"
+  },
+  "about": {
+    "title": "Construyo software y cuento cómo",
+    "dek": "Soy Juan Urquiza, ingeniero de sistemas con maestría en redes de comunicación. Trabajo desde Quito y escribo Hackeruna para que la tecnología compleja se entienda.",
+    "write": "Escribirme",
+    "projects": "Ver proyectos",
+    "photo": "Juan Urquiza sentado frente al mar",
+    "stats": [
+      {
+        "value": "15+",
+        "label": "años de experiencia"
+      },
+      {
+        "value": "40+",
+        "label": "proyectos entregados"
+      },
+      {
+        "value": "700+",
+        "label": "artículos publicados"
+      },
+      {
+        "value": "1",
+        "label": "libro"
+      }
+    ],
+    "career": "Trayectoria",
+    "timeline": [
+      {
+        "period": "2007 – hoy",
+        "role": "Fundador y CEO",
+        "org": "hackeruna.com",
+        "detail": "Productos web, móviles y con IA para banca, gobierno y sector privado."
+      },
+      {
+        "period": "2020 – hoy",
+        "role": "Líder de desarrollo web",
+        "org": "PMV (E-channel)",
+        "detail": "Un equipo de 5 desarrolladores para banca, inmobiliario y agencias."
+      },
+      {
+        "period": "2020 – 2024",
+        "role": "Desarrollador full-stack",
+        "org": "Avalith",
+        "detail": "Banco BBVA, LLevox, MercadoShops y DynamicTours."
+      },
+      {
+        "period": "2017 – 2020",
+        "role": "Jefe de tecnología",
+        "org": "Dream",
+        "detail": "Sitios de la Corporación Nacional de Telecomunicaciones y Metropolitan Touring."
+      },
+      {
+        "period": "2016 – 2017",
+        "role": "Experto nacional en QA",
+        "org": "SRI",
+        "detail": "Planes de calidad, pruebas y seguridad del proyecto CIAT."
+      },
+      {
+        "period": "2007 – 2009",
+        "role": "Director de desarrollo web",
+        "org": "OIM",
+        "detail": "consuladovirtual.gov.ec y proyectos para el Ministerio de Relaciones Exteriores."
+      }
+    ],
+    "stack": "Con qué trabajo",
+    "bookCta": "Conocer el libro"
+  },
+  "book": {
+    "title": "Programar con IA, Programar para la IA",
+    "dek": "Una guía para construir desde cero una aplicación completa con IA: un servidor MCP que conecta datos reales a Claude, ChatGPT o Gemini.",
+    "buy": "Comprar en Leanpub",
+    "cover": "Portada del libro",
+    "buildTitle": "Lo que vas a construir",
+    "build": [
+      "Un servidor MCP con datos reales",
+      "Acceso seguro con OAuth",
+      "Integración con modelos de lenguaje",
+      "Resúmenes proactivos"
+    ],
+    "whoTitle": "Lo escribe quien lo tiene en producción",
+    "whoText": "Juan construyó Pulsai, un servidor MCP con más de 130 herramientas y más de 100 usuarios activos.",
+    "whoCta": "Leer el caso de Pulsai"
   },
   "contact": {
     "title": "Hablemos",
-    "subtitle": "Estoy abierto a preguntas, sugerencias o propuestas de colaboración. No dudes en enviarme un mensaje.",
-    "formTitle": "Envíanos un mensaje",
+    "dek": "Un proyecto, una corrección a un artículo o una idea para escribir. Todo llega a la misma persona.",
+    "byEmail": "También por correo:",
+    "about": "¿De qué se trata?",
+    "topics": {
+      "project": "Un proyecto",
+      "article": "Un artículo",
+      "other": "Otra cosa"
+    },
     "name": "Nombre",
-    "namePlaceholder": "Tu nombre completo",
-    "email": "Correo Electrónico",
-    "emailPlaceholder": "tu.correo@ejemplo.com",
-    "subject": "Asunto",
-    "subjectPlaceholder": "Asunto del mensaje",
+    "email": "Correo electrónico",
     "message": "Mensaje",
-    "messagePlaceholder": "Escribe tu mensaje aquí...",
-    "send": "Enviar Mensaje",
-    "sending": "Enviando...",
-    "success": "¡Mensaje enviado correctamente!",
-    "error": "Error al enviar el mensaje. Intenta de nuevo.",
-    "otherWays": "Otras formas de contactar",
-    "followUs": "Síguenos en redes"
+    "send": "Enviar mensaje",
+    "sending": "Enviando…",
+    "privacyNote": "Uso tus datos solo para responderte.",
+    "required": "Por favor completa todos los campos requeridos.",
+    "success": "¡Mensaje enviado correctamente! Te contactaremos pronto.",
+    "error": "No se pudo enviar el mensaje. Inténtalo otra vez o escribe a j@hackeruna.com."
+  },
+  "notFound": {
+    "code": "Error 404",
+    "title": "Esta llave no abre nada",
+    "dek": "La página se movió o nunca existió. Busca lo que necesitas entre más de 700 artículos.",
+    "metaTitle": "Página no encontrada | Hackeruna",
+    "failTitle": "No se pudo cargar la página",
+    "failDek": "Puede ser tu conexión o nuestro servidor. Prueba otra vez en un momento.",
+    "retry": "Volver a intentar",
+    "mostRead": "Lo más leído",
+    "lock": "Cerradura"
   },
   "footer": {
+    "tagline": "Tecnología contada por alguien que la construye.",
+    "about": "Hackeruna es la revista técnica de Juan Urquiza, ingeniero de software en Quito, Ecuador.",
+    "sections": "Secciones",
+    "more": "Más",
     "copyright": "Todos los derechos reservados",
     "privacy": "Privacidad",
     "terms": "Términos",
-    "madeWith": "Hecho con",
-    "and": "y",
     "social": {
       "facebook": "Facebook",
       "twitter": "Twitter",
@@ -207,43 +354,8 @@
       "spotify": "Spotify"
     }
   },
-  "common": {
-    "loading": "Cargando...",
-    "error": "Ha ocurrido un error",
-    "retry": "Reintentar",
-    "close": "Cerrar",
-    "readTime": "min de lectura",
-    "onThisPage": "En esta página"
-  },
-  "resources": {
-    "title": "Recursos Útiles",
-    "subtitle": "Herramientas y recursos para desarrolladores",
-    "all": "Todos",
-    "tools": "Herramientas",
-    "learning": "Aprendizaje",
-    "libraries": "Librerías",
-    "design": "Diseño",
-    "visit": "Visitar"
-  },
-  "tutorials": {
-    "title": "Tutoriales Populares",
-    "subtitle": "Aprende con guías paso a paso"
-  },
-  "projects": {
-    "title": "Proyectos Destacados",
-    "subtitle": "Mis trabajos más recientes"
-  },
-  "stack": {
-    "title": "Mi Stack",
-    "subtitle": "Tecnologías que domino y uso en producción",
-    "categories": {
-      "backend": "Backend & APIs",
-      "frontend": "Frontend",
-      "ai": "IA & LLMs",
-      "web3": "Web3 & Blockchain",
-      "security": "Ciberseguridad",
-      "devops": "DevOps & Cloud",
-      "databases": "Bases de datos"
-    }
+  "legal": {
+    "inThis": "En esta página",
+    "updated": "Última actualización: 11 de noviembre de 2025"
   }
 }

@@ -3,7 +3,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Angular](https://img.shields.io/badge/Angular-22-red)](https://angular.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8)](https://tailwindcss.com/)
 [![i18n](https://img.shields.io/badge/i18n-ES%20%7C%20EN-green)](https://hackeruna.com)
 
 > Modern Angular 22 frontend for [Hackeruna.com](https://hackeruna.com) — the multi-language technology blog **and portfolio** of Juan Urquiza, powered by WordPress as a headless CMS. Dark-tech design system, SEO/AEO/GEO optimized.
@@ -16,15 +15,20 @@
 
 [🇪🇸 Versión en Español](./README.es.md)
 
-## ✨ What's New in v2.2.0
+## ✨ What's New in v3.0.0
 
-- 🚀 **Angular 22** + **TypeScript 6.0** — upgraded core
-- 🎨 **Dark-tech design system** — new terminal-inspired look (light/dark), branded project cards, "My Stack" section
-- 🧩 **Portfolio revamp** — single source of truth for projects (Pulsai, ShipFrame, Kupyo, GreenWay/Herald, medicProof, KipuBank…), AI category, no more repeated images
-- 👤 **About page** rebuilt from CV — profile, metrics, career timeline, book, richer Schema.org (Person + Book)
-- 🔎 **SEO / AEO / GEO** — JSON-LD graph (WebSite + Person + Organization), canonical + hreflang, `robots.txt` (AI crawlers), `sitemap.xml`, refreshed `llms.txt`
-- 🌐 **Multi-language** (Spanish & English) with Transloco + AI-powered translations (GPT-4o-mini)
-- 💬 **Giscus comments** powered by GitHub Discussions
+- 📰 **"La edición de hoy" redesign** — paper and ink for journalism, solid cyan for Juan's own work; design tokens live in `src/styles.scss` (no Tailwind)
+- ⚡ **Prerendered pages** — every article, topic, year and project is generated as HTML with `@angular/ssr`; `sitemap.xml` is built from those pages
+- 🆕 **New pages** — services, book, one page per project, archive by year and a real 404
+- 🔎 **SEO / AEO** — per-page canonical, hreflang and structured data, readable without JavaScript
+- 📐 **Brand manual and design reference** — [`docs/marca`](docs/marca/README.md) and [`docs/diseno`](docs/diseno/README.md) (Spanish)
+
+```bash
+npm run content     # downloads WordPress content once (needed before start or build; --full refreshes translations)
+npm start
+npm run build:prod  # generates the site and fails if any article is missing
+npx vitest run
+```
 
 > ℹ️ **Node requirement:** Angular 22 requires Node.js `^20.19`, `^22.12` or `^24`. Node 26 is **not** supported yet — use Node 22 or 24 (e.g. `nvm use 22`).
 

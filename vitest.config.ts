@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'happy-dom',
-    include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    include: ['src/**/*.spec.ts', 'scripts/**/*.spec.mjs'],
     setupFiles: ['./src/test-setup.ts'],
     coverage: {
       provider: 'v8',

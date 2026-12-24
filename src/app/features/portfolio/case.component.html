@@ -1,0 +1,40 @@
+<ng-container *transloco="let t">
+  @let p = project();
+  <section class="cian"><div class="w entrada" style="padding-bottom: clamp(48px, 6vw, 96px)"><div class="g12 fin">
+    <div class="pila" [class.c8]="study()" [class.c9]="!study()">
+      <nav class="meta" [attr.aria-label]="t('nav.breadcrumb')"><a [routerLink]="['/', lang(), 'portfolio']">{{ t('nav.projects') }}</a></nav>
+      <h1 class="t0">{{ study()?.headline ?? p.title }}</h1>
+      <p class="dek">{{ study()?.lead ?? p[lang()].summary }}</p>
+      <div class="filas">
+        @if (p.link) { <a class="bt" [href]="p.link" target="_blank" rel="noopener" (click)="analytics.trackProjectClick(p.title, 'demo', 'case')">{{ study()?.cta ?? t('case.visit') }}</a> }
+        @if (p.github) { <a class="bt" [class.linea]="p.link" [href]="p.github" target="_blank" rel="noopener" (click)="analytics.trackProjectClick(p.title, 'code', 'case')">{{ t('case.code') }}</a> }
+      </div>
+    </div>
+    @if (study(); as s) {
+      <dl class="c4">@for (stat of s.stats; track stat[0]) { <div class="dato"><dt class="t1">{{ stat[0] }}</dt><dd>{{ stat[1] }}</dd></div> }</dl>
+    }
+  </div></div></section>
+
+  @if (study(); as s) {
+    <figure class="w" style="padding-top: clamp(28px, 4vw, 56px)"><img class="captura" [src]="p.own!.image" [alt]="t('case.screenshot', { name: p.title })" width="1280" height="800"></figure>
+    <section class="w sec"><div class="g12"><h2 class="c4 t1">{{ t('case.problem') }}</h2><div class="c7 lect"><p>{{ s.problem }}</p></div></div></section>
+    <section class="w cierre"><div class="g12 regla" style="padding-top: 32px">
+      <h2 class="c4 t1">{{ t('case.how') }}</h2>
+      <ol class="c8 pasos">@for (step of s.steps; track step[0]) { <li class="sube"><h3 class="t2">{{ $index + 1 }}. {{ step[0] }}</h3><p>{{ step[1] }}</p></li> }</ol>
+    </div></section>
+    <section class="fondo2"><div class="w sec">
+      <div class="g12"><h2 class="c4 t1">{{ s.includedTitle }}</h2><ul class="c8 etiquetas">@for (item of s.included; track item) { <li>{{ item }}</li> }</ul></div>
+      @if (s.included[0] !== p.technologies[0]) {
+        <div class="g12" style="margin-top: 48px"><h2 class="c4 t2">{{ t('case.built') }}</h2><ul class="c8 etiquetas">@for (item of p.technologies; track item) { <li>{{ item }}</li> }</ul></div>
+      }
+    </div></section>
+  } @else {
+    <section class="w sec"><div class="g12"><h2 class="c4 t1">{{ t('case.what') }}</h2><div class="c7 lect"><p>{{ p[lang()].description }}</p></div></div></section>
+    <section class="fondo2"><div class="w sec"><div class="g12"><h2 class="c4 t1">{{ t('case.built') }}</h2><ul class="c8 etiquetas">@for (item of p.technologies; track item) { <li>{{ item }}</li> }</ul></div></div></section>
+  }
+
+  <section class="w sec"><div class="cabsec"><h2 class="t1">{{ t('case.more') }}</h2><a [routerLink]="['/', lang(), 'portfolio']">{{ t('home.allProjects', { n: total }) }}</a></div>
+    <div class="obras">@for (project of more(); track project.id) { <article [appProject]="project" location="case"></article> }</div>
+  </section>
+  <app-cta [heading]="study()?.question ?? t('portfolio.ctaTitle')" [text]="study()?.answer ?? t('portfolio.ctaText')" />
+</ng-container>

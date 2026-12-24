@@ -1,0 +1,455 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-24T02:12:09Z"
+ },
+ "title": "Hackeruna: rediseño y manual de marca",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "paginas",
+   "name": "Páginas"
+  },
+  {
+   "id": "moviles",
+   "name": "Móvil y tablet"
+  },
+  {
+   "id": "marca",
+   "name": "Manual de marca"
+  },
+  {
+   "id": "informe",
+   "name": "Informe"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 6220,
+   "title": "Home  /es",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "HomeOscuro.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 6220,
+   "title": "Home en modo oscuro",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Articulo.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 5140,
+   "title": "Artículo  /es/post/:slug",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ArticuloOscuro.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 5140,
+   "title": "Artículo en modo oscuro",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Categoria.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 2400,
+   "title": "Categoría  /es/category/:slug",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Busqueda.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 2040,
+   "title": "Búsqueda  /es/search",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Autor.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 1720,
+   "title": "Autor  /es/author/:slug",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Portafolio.dc.html": {
+   "x": 0,
+   "y": 6620,
+   "w": 1440,
+   "h": 4220,
+   "title": "Portafolio  /es/portfolio",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Caso.dc.html": {
+   "x": 1520,
+   "y": 6620,
+   "w": 1440,
+   "h": 3920,
+   "title": "Caso Pulsai (nueva)  /es/portfolio/pulsai",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CasoMiTimbra.dc.html": {
+   "x": 3040,
+   "y": 6620,
+   "w": 1440,
+   "h": 3360,
+   "title": "Caso MiTimbra (nueva)  /es/portfolio/mitimbra",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CasoAgendugo.dc.html": {
+   "x": 4560,
+   "y": 6620,
+   "w": 1440,
+   "h": 3340,
+   "title": "Caso Agendugo (nueva)  /es/portfolio/agendugo",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CasoShipFrame.dc.html": {
+   "x": 6080,
+   "y": 6620,
+   "w": 1440,
+   "h": 3320,
+   "title": "Caso ShipFrame (nueva)  /es/portfolio/shipframe",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Servicios.dc.html": {
+   "x": 7600,
+   "y": 6620,
+   "w": 1440,
+   "h": 2780,
+   "title": "Servicios (nueva)  /es/services",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Libro.dc.html": {
+   "x": 9120,
+   "y": 6620,
+   "w": 1440,
+   "h": 2120,
+   "title": "Libro (nueva)  /es/book",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SobreMi.dc.html": {
+   "x": 10640,
+   "y": 6620,
+   "w": 1440,
+   "h": 2640,
+   "title": "Sobre mí  /es/about",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Contacto.dc.html": {
+   "x": 12160,
+   "y": 6620,
+   "w": 1440,
+   "h": 1340,
+   "title": "Contacto  /es/contact",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Legal.dc.html": {
+   "x": 13680,
+   "y": 6620,
+   "w": 1440,
+   "h": 2180,
+   "title": "Privacidad y términos",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "NoEncontrada.dc.html": {
+   "x": 15200,
+   "y": 6620,
+   "w": 1440,
+   "h": 1780,
+   "title": "Error 404 (nueva)",
+   "page": "paginas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MovilHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 8660,
+   "title": "Home",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MovilArticulo.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 5400,
+   "title": "Artículo",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MovilCategoria.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 3400,
+   "title": "Categoría",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MovilPortafolio.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 5300,
+   "title": "Portafolio",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MovilCaso.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 3840,
+   "title": "Caso",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MovilServicios.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 3400,
+   "title": "Servicios",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MovilContacto.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 1720,
+   "title": "Contacto",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TabletHome.dc.html": {
+   "x": 0,
+   "y": 9060,
+   "w": 820,
+   "h": 7380,
+   "title": "Home",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TabletArticulo.dc.html": {
+   "x": 900,
+   "y": 9060,
+   "w": 820,
+   "h": 4360,
+   "title": "Artículo",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TabletServicios.dc.html": {
+   "x": 1800,
+   "y": 9060,
+   "w": 820,
+   "h": 2960,
+   "title": "Servicios",
+   "page": "moviles",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Marca.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 5980,
+   "title": "Manual de marca",
+   "page": "marca",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Movimiento.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 2780,
+   "title": "Movimiento",
+   "page": "marca",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PortadaNoticia.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1200,
+   "h": 630,
+   "title": "Plantilla para redes: noticia",
+   "page": "marca"
+  },
+  "PortadaSeguridad.dc.html": {
+   "x": 3040,
+   "y": 750,
+   "w": 1200,
+   "h": 630,
+   "title": "Plantilla para redes: seguridad",
+   "page": "marca"
+  },
+  "PortadaProyecto.dc.html": {
+   "x": 3040,
+   "y": 1500,
+   "w": 1200,
+   "h": 630,
+   "title": "Plantilla para redes: proyecto",
+   "page": "marca"
+  },
+  "Cabecera.dc.html": {
+   "x": 3040,
+   "y": 2250,
+   "w": 1440,
+   "h": 65,
+   "title": "Componente: cabecera",
+   "page": "marca",
+   "is_interactive": true
+  },
+  "Pie.dc.html": {
+   "x": 3040,
+   "y": 2435,
+   "w": 1440,
+   "h": 460,
+   "title": "Componente: pie",
+   "page": "marca"
+  },
+  "Informe.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 5200,
+   "title": "Informe",
+   "page": "informe",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "HomeOscuro.dc.html",
+  "Articulo.dc.html",
+  "ArticuloOscuro.dc.html",
+  "Categoria.dc.html",
+  "Busqueda.dc.html",
+  "Autor.dc.html",
+  "Portafolio.dc.html",
+  "Caso.dc.html",
+  "CasoMiTimbra.dc.html",
+  "CasoAgendugo.dc.html",
+  "CasoShipFrame.dc.html",
+  "Servicios.dc.html",
+  "Libro.dc.html",
+  "SobreMi.dc.html",
+  "Contacto.dc.html",
+  "Legal.dc.html",
+  "NoEncontrada.dc.html",
+  "MovilHome.dc.html",
+  "MovilArticulo.dc.html",
+  "MovilCategoria.dc.html",
+  "MovilPortafolio.dc.html",
+  "MovilCaso.dc.html",
+  "MovilServicios.dc.html",
+  "MovilContacto.dc.html",
+  "TabletHome.dc.html",
+  "TabletArticulo.dc.html",
+  "TabletServicios.dc.html",
+  "Marca.dc.html",
+  "Movimiento.dc.html",
+  "PortadaNoticia.dc.html",
+  "PortadaSeguridad.dc.html",
+  "PortadaProyecto.dc.html",
+  "Cabecera.dc.html",
+  "Pie.dc.html",
+  "Informe.dc.html"
+ ],
+ "notes": {
+  "n1": {
+   "x": 0,
+   "y": -240,
+   "text": "Leer",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "paginas"
+  },
+  "n2": {
+   "x": 0,
+   "y": 6380,
+   "text": "Conocer y contratar",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "paginas"
+  },
+  "n3": {
+   "x": 0,
+   "y": -240,
+   "text": "Móvil, 390 px",
+   "kind": "title1",
+   "maxW": 2400,
+   "page": "moviles"
+  },
+  "n4": {
+   "x": 0,
+   "y": 8820,
+   "text": "iPad, 820 px",
+   "kind": "title1",
+   "maxW": 2400,
+   "page": "moviles"
+  }
+ },
+ "designSystems": []
+}

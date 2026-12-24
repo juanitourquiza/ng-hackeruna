@@ -1,33 +1,43 @@
-import { Routes } from '@angular/router';
+import { ActivatedRouteSnapshot, Route, Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+import { projectBySlug } from './core/data/projects.data';
 import { legacyCategoryGuard } from './core/seo/legacy-category.guard';
 import { RouteSeo } from './core/seo/seo.service';
 import { isSeoLang } from './core/seo/site-url';
+import { articleResolver } from './features/post/article.resolver';
+import { homeResolver } from './features/home/home.resolver';
+import { listResolver } from './features/list/list.resolver';
 
-const seo = (key: string, options: Omit<RouteSeo, 'key'> = {}): { seo: RouteSeo } => ({
-  seo: { key, ...options }
-});
+const seo = (key: string, options: Omit<RouteSeo, 'key'> = {}): { seo: RouteSeo } => ({ seo: { key, ...options } });
 
-// Routes without language prefix (will be wrapped with :lang)
+const fullPath = (route: ActivatedRouteSnapshot) => route.pathFromRoot.flatMap(r => r.url).join('/');
+/** Vuelve a pedir los datos si cambia la dirección o el idioma, no al saltar a un ancla. */
+const onPathChange: Route['runGuardsAndResolvers'] = (from, to) => fullPath(from) !== fullPath(to);
+
+const list = () => import('./features/list/list.component').then(m => m.ListComponent);
+const notFound = () => import('./features/not-found/not-found.component').then(m => m.NotFoundComponent);
+
+// Rutas sin idioma; van dentro de :lang.
 const contentRoutes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
     canActivate: [legacyCategoryGuard],
     data: seo('home'),
+    resolve: { home: homeResolver },
+    runGuardsAndResolvers: (from, to) => fullPath(from) !== fullPath(to) || to.queryParamMap.has('category'),
     loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
   },
   {
     path: 'post/:slug',
+    resolve: { article: articleResolver },
+    runGuardsAndResolvers: onPathChange,
     loadComponent: () => import('./features/post/post-detail.component').then(m => m.PostDetailComponent)
   },
-  {
-    path: 'author/:slug',
-    data: seo('author', { noindex: true }),
-    loadComponent: () => import('./features/author/author.component').then(m => m.AuthorComponent)
-  },
-  {
-    path: 'category/:slug',
-    loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent)
-  },
+  ...['archive', 'archive/:year', 'category/:slug', 'author/:slug'].map((path): Route => ({
+    path, resolve: { list: listResolver }, runGuardsAndResolvers: onPathChange, loadComponent: list
+  })),
   {
     path: 'search',
     data: seo('search', { noindex: true }),
@@ -37,6 +47,21 @@ const contentRoutes: Routes = [
     path: 'portfolio',
     data: seo('portfolio'),
     loadComponent: () => import('./features/portfolio/portfolio.component').then(m => m.PortfolioComponent)
+  },
+  {
+    path: 'portfolio/:slug',
+    canMatch: [(_route, segments) => !!projectBySlug(segments[1]?.path)],
+    loadComponent: () => import('./features/portfolio/case.component').then(m => m.CaseComponent)
+  },
+  {
+    path: 'services',
+    data: seo('services'),
+    loadComponent: () => import('./features/services/services.component').then(m => m.ServicesComponent)
+  },
+  {
+    path: 'book',
+    data: seo('book'),
+    loadComponent: () => import('./features/book/book.component').then(m => m.BookComponent)
   },
   {
     path: 'about',
@@ -51,36 +76,30 @@ const contentRoutes: Routes = [
   {
     path: 'privacy',
     data: seo('privacy', { spanishOnly: true }),
-    loadComponent: () => import('./features/privacy/privacy.component').then(m => m.PrivacyComponent)
+    loadComponent: () => import('./features/legal/privacy.component').then(m => m.PrivacyComponent)
   },
   {
     path: 'terms',
     data: seo('terms', { spanishOnly: true }),
-    loadComponent: () => import('./features/terms/terms.component').then(m => m.TermsComponent)
+    loadComponent: () => import('./features/legal/terms.component').then(m => m.TermsComponent)
   }
 ];
 
 export const routes: Routes = [
-  // Redirect root to default language
-  {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: 'es'
-  },
-  // Language-prefixed routes
+  { path: '', pathMatch: 'full', redirectTo: 'es' },
   {
     path: ':lang',
     // Sin esto, /contact se leía como idioma "contact" y mostraba el home.
     canMatch: [(_route, segments) => isSeoLang(segments[0]?.path)],
-    children: contentRoutes
+    resolve: { texts: (route: ActivatedRouteSnapshot) => inject(TranslocoService).load(route.params['lang']) },
+    children: [
+      ...contentRoutes,
+      // Página que el servidor entrega con código 404.
+      { path: '404', loadComponent: notFound },
+      { path: '**', loadComponent: notFound }
+    ]
   },
-  // Fallback for old URLs without language prefix (redirect to Spanish)
-  ...contentRoutes
-    .filter(route => route.path)
-    .map(route => ({ path: route.path, redirectTo: `es/${route.path}` })),
-  // Catch-all redirect
-  {
-    path: '**',
-    redirectTo: 'es'
-  }
+  // Direcciones antiguas, sin idioma.
+  ...contentRoutes.filter(route => route.path).map(({ path }) => ({ path, redirectTo: `es/${path}` })),
+  { path: '**', loadComponent: notFound }
 ];

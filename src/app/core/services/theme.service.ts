@@ -1,93 +1,26 @@
-import { Injectable, signal, effect } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 
-export type Theme = 'light' | 'dark';
+const STORAGE_KEY = 'hackeruna-theme';
 
-@Injectable({
-  providedIn: 'root'
-})
+/** El tema guardado lo aplica index.html antes de pintar; aquí solo se cambia. */
+@Injectable({ providedIn: 'root' })
 export class ThemeService {
-  private readonly THEME_STORAGE_KEY = 'hackeruna-theme';
-  
-  // Using Angular signals for reactive theme management
-  public theme = signal<Theme>(this.getInitialTheme());
+  private document = inject(DOCUMENT);
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  constructor() {
-    // Effect to update DOM and localStorage when theme changes
-    effect(() => {
-      const currentTheme = this.theme();
-      this.applyTheme(currentTheme);
-      this.saveTheme(currentTheme);
-    });
+  get isDark(): boolean {
+    return this.document.documentElement.classList.contains('dark');
   }
 
-  /**
-   * Toggle between light and dark themes
-   */
-  toggleTheme(): void {
-    const newTheme: Theme = this.theme() === 'light' ? 'dark' : 'light';
-    this.theme.set(newTheme);
-  }
-
-  /**
-   * Set a specific theme
-   */
-  setTheme(theme: Theme): void {
-    this.theme.set(theme);
-  }
-
-  /**
-   * Get the initial theme from localStorage or default to light
-   */
-  private getInitialTheme(): Theme {
-    // Check localStorage first
-    if (typeof localStorage !== 'undefined') {
-      const savedTheme = localStorage.getItem(this.THEME_STORAGE_KEY) as Theme;
-      if (savedTheme) {
-        return savedTheme;
-      }
-    }
-
-    // Always default to light (white) theme
-    return 'light';
-  }
-
-  /**
-   * Apply theme to the document
-   */
-  private applyTheme(theme: Theme): void {
-    if (typeof document !== 'undefined') {
-      const htmlElement = document.documentElement;
-      
-      // Remove both classes first
-      htmlElement.classList.remove('light', 'dark');
-      
-      // Add the current theme class
-      htmlElement.classList.add(theme);
-    }
-  }
-
-  /**
-   * Save theme to localStorage
-   */
-  private saveTheme(theme: Theme): void {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(this.THEME_STORAGE_KEY, theme);
-    }
-  }
-
-  /**
-   * Listen to system theme changes
-   */
-  listenToSystemThemeChanges(): void {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      
-      mediaQuery.addEventListener('change', (e) => {
-        // Only update if user hasn't manually set a preference
-        if (!localStorage.getItem(this.THEME_STORAGE_KEY)) {
-          this.theme.set(e.matches ? 'dark' : 'light');
-        }
-      });
+  toggle(): void {
+    if (!this.isBrowser) return;
+    const dark = !this.isDark;
+    this.document.documentElement.classList.toggle('dark', dark);
+    try {
+      localStorage.setItem(STORAGE_KEY, dark ? 'dark' : 'light');
+    } catch {
+      // Almacenamiento bloqueado: el cambio vale para esta visita.
     }
   }
 }

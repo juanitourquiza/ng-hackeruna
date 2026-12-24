@@ -67,3 +67,7 @@ coverage/
 
 # Claves públicas para bootstrap-droplet.sh
 keys/
+
+# Contenido de WordPress descargado para generar el sitio (npm run content)
+/.content/
+/public/data/

@@ -5,6 +5,21 @@ Todos los cambios notables de este proyecto se documentarán en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-23
+
+### Added
+- Rediseño «La edición de hoy» en todas las páginas, con [manual de marca](docs/marca/README.md) y [diseño de referencia](docs/diseno/README.md)
+- Páginas generadas con `@angular/ssr` para cada artículo, tema, año y proyecto, y `sitemap.xml` construido a partir de ellas
+- Páginas de servicios, libro, una por proyecto, archivo por año y 404 real
+- Metadatos, `hreflang` y datos estructurados propios por página, y eventos de Analytics
+
+### Changed
+- Reconstrucción diaria del sitio; las traducciones sin cambios se reutilizan
+- Iconos e imagen para compartir con la cerradura de la marca
+
+### Removed
+- Tailwind CSS y las fuentes externas
+
 ## [2.4.0] - 2026-10-27
 
 ### Added
