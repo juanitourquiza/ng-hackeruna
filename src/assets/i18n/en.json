@@ -1,4 +1,42 @@
 {
+  "seo": {
+    "home": {
+      "title": "Hackeruna — Juan Urquiza | AI-Native, Web and Blockchain Development",
+      "description": "Blog and portfolio of Juan Urquiza: AI-native development (MCP, LLM), full-stack web (Angular, Laravel, Symfony), blockchain and cybersecurity. Tutorials, projects and technical analysis."
+    },
+    "category": {
+      "title": "{{ name }}: news and tutorials | Hackeruna",
+      "description": "News, tutorials and analysis about {{ name }} on Hackeruna, the technical magazine by Juan Urquiza."
+    },
+    "search": {
+      "title": "Search Results | Hackeruna",
+      "description": "Search news, tutorials and analysis in the Hackeruna archive."
+    },
+    "portfolio": {
+      "title": "Project Portfolio — Juan Urquiza | Hackeruna",
+      "description": "Projects by Juan Urquiza: AI-native platforms (Pulsai, ShipFrame), enterprise systems, blockchain dApps and web/PWA apps with Angular, Laravel, Symfony and .NET."
+    },
+    "about": {
+      "title": "About — Juan Urquiza | Hackeruna",
+      "description": "Juan Urquiza: Full-Stack and AI-Native Software Engineer with 15+ years of experience. Founder of hackeruna.com, creator of Pulsai and author of \"Programar con IA\"."
+    },
+    "contact": {
+      "title": "Contact — Juan Urquiza | Hackeruna",
+      "description": "Write to Juan Urquiza about AI and MCP projects, web development, security or blockchain, or to send suggestions to Hackeruna."
+    },
+    "author": {
+      "title": "Author | Hackeruna",
+      "description": "Articles published on Hackeruna by this author."
+    },
+    "privacy": {
+      "title": "Privacy Policy | Hackeruna",
+      "description": "What information Hackeruna collects, how it is used, which cookies it sets and your rights over your data."
+    },
+    "terms": {
+      "title": "Terms and Conditions | Hackeruna",
+      "description": "Terms of use for Hackeruna: intellectual property, third-party content, comments, advertising and governing law."
+    }
+  },
   "nav": {
     "home": "Home",
     "about": "About",
@@ -12,6 +50,10 @@
     "switchLanguage": "Cambiar a Español"
   },
   "home": {
+    "allCategories": "All",
+    "loadMore": "Load more articles",
+    "endOfList": "No more articles",
+    "categoryNotFound": "This category does not exist",
     "featuredPost": "Featured Post",
     "recentPosts": "Recent Posts",
     "mostRead": "Most Read",
@@ -28,6 +70,8 @@
     "yearAgo": "1 year ago"
   },
   "post": {
+    "notFound": "This article does not exist",
+    "loadError": "The article could not be loaded",
     "by": "By",
     "published": "Published",
     "views": "views",

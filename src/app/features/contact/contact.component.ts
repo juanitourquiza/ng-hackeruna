@@ -130,7 +130,7 @@ export class ContactComponent {
           // Track error en Google Analytics
           this.analytics.trackContactFormSubmit(false);
           this.analytics.trackError(
-            err.error?.message || 'Contact form submission failed',
+            `Contact form submission failed (${err.status})`,
             'ContactComponent'
           );
         }

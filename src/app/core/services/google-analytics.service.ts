@@ -1,6 +1,14 @@
-import { Injectable } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { Injectable, inject } from '@angular/core';
+import { Router, NavigationEnd, NavigationStart } from '@angular/router';
+import { splitUrl } from '../seo/site-url';
+import { MetaTagsService } from './meta-tags.service';
+
+/** Margen para que una página con datos remotos ponga su título antes de contar la visita. */
+const TITLE_TIMEOUT_MS = 4000;
+
+/** Google Analytics no admite datos personales: quita correos escritos en el buscador. */
+const redactEmails = (text: string): string =>
+  text.replace(/[^\s=&?\/]+(?:@|%40)[^\s&#]+/gi, '[email]');
 
 declare global {
   interface Window {
@@ -13,9 +21,12 @@ declare global {
   providedIn: 'root'
 })
 export class GoogleAnalyticsService {
-  private readonly GA_ID = 'G-RXGCTBC67S';
+  private router = inject(Router);
+  private meta = inject(MetaTagsService);
 
-  constructor(private router: Router) {}
+  private pendingUrl: string | null = null;
+  private pendingTimer?: ReturnType<typeof setTimeout>;
+  private lastUrl: string | null = null;
 
   /**
    * Inicializar tracking de navegación
@@ -26,34 +37,48 @@ export class GoogleAnalyticsService {
   }
 
   /**
-   * Rastrear navegación de páginas automáticamente
+   * Un page_view por navegación. Se envía cuando la página ya tiene su título,
+   * no al terminar la navegación, porque los artículos lo reciben de WordPress.
    */
   private trackPageViews(): void {
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.pageView(event.urlAfterRedirects);
-      });
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationStart) this.flushPageView();
+      if (event instanceof NavigationEnd) this.queuePageView(event.urlAfterRedirects);
+    });
+    this.meta.ready$.subscribe(pathname => {
+      if (this.pendingUrl && splitUrl(this.pendingUrl).pathname === pathname) this.flushPageView();
+    });
   }
 
-  /**
-   * Enviar pageview a GA4
-   */
-  pageView(path: string): void {
-    if (this.isGtagAvailable()) {
-      // Detectar referrer
-      const referrer = document.referrer;
-      const params: any = {
-        page_path: path
-      };
-      
-      // Agregar referrer si existe
-      if (referrer) {
-        params.page_referrer = referrer;
-      }
-      
-      window.gtag!('config', this.GA_ID, params);
+  private queuePageView(url: string): void {
+    const page = url.split('#')[0];
+    if (page === this.lastUrl) return;
+
+    this.pendingUrl = page;
+    if (this.meta.readyPathname === splitUrl(page).pathname) {
+      this.flushPageView();
+    } else {
+      this.pendingTimer = setTimeout(() => this.flushPageView(), TITLE_TIMEOUT_MS);
     }
+  }
+
+  private flushPageView(): void {
+    clearTimeout(this.pendingTimer);
+    if (!this.pendingUrl) return;
+
+    const referrer = this.lastUrl ? this.absolute(this.lastUrl) : document.referrer;
+    this.lastUrl = this.pendingUrl;
+    this.pendingUrl = null;
+
+    this.event('page_view', {
+      page_title: document.title,
+      page_location: this.absolute(this.lastUrl),
+      ...(referrer ? { page_referrer: referrer } : {})
+    });
+  }
+
+  private absolute(path: string): string {
+    return redactEmails(window.location.origin + path);
   }
 
   /**
@@ -147,9 +172,10 @@ export class GoogleAnalyticsService {
   /**
    * Rastrear búsquedas
    */
-  trackSearch(searchTerm: string): void {
+  trackSearch(searchTerm: string, results: number): void {
     this.event('search', {
-      search_term: searchTerm
+      search_term: redactEmails(searchTerm),
+      results_count: results
     });
   }
 
@@ -165,33 +191,35 @@ export class GoogleAnalyticsService {
   }
 
   /**
-   * Rastrear tiempo en página (llamar antes de salir)
+   * Rastrear lectura de un artículo. No usa el nombre `scroll` porque GA4 ya
+   * envía ese evento por su cuenta y se mezclarían los datos.
    */
-  trackTimeOnPage(pagePath: string, timeInSeconds: number): void {
-    this.event('time_on_page', {
-      page_path: pagePath,
-      value: timeInSeconds,
-      engagement_time_msec: timeInSeconds * 1000
+  trackScrollDepth(percentage: number, itemId: string): void {
+    this.event('scroll_depth', {
+      percent_scrolled: percentage,
+      item_id: itemId
     });
   }
 
   /**
-   * Rastrear scroll depth
+   * Rastrear clic hacia un proyecto propio
    */
-  trackScrollDepth(percentage: number): void {
-    this.event('scroll', {
-      percent_scrolled: percentage
-    });
+  trackProjectClick(project: string, destination: 'demo' | 'code', location: string): void {
+    this.event('project_click', { project_name: project, destination, location });
   }
 
   /**
-   * Rastrear envío de formulario de contacto
+   * Rastrear clic hacia el libro
+   */
+  trackBookClick(location: string): void {
+    this.event('book_click', { location });
+  }
+
+  /**
+   * Rastrear resultado del formulario de contacto
    */
   trackContactFormSubmit(success: boolean): void {
-    this.event('form_submit', {
-      form_name: 'contact',
-      success: success
-    });
+    this.event(success ? 'generate_lead' : 'contact_error', { form_name: 'contact' });
   }
 
   /**

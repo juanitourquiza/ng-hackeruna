@@ -2,6 +2,7 @@ import { Component, signal, ChangeDetectionStrategy, inject } from '@angular/cor
 
 import { RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
+import { GoogleAnalyticsService } from '../../../core/services/google-analytics.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { FEATURED_PROJECTS, Project } from '../../../core/data/projects.data';
 
@@ -15,6 +16,7 @@ import { FEATURED_PROJECTS, Project } from '../../../core/data/projects.data';
 })
 export class FeaturedProjectsComponent {
     private languageService = inject(LanguageService);
+    protected analytics = inject(GoogleAnalyticsService);
 
     get currentLang() {
         return this.languageService.currentLang();

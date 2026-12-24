@@ -45,7 +45,7 @@
           <!-- Category Badges -->
           <div class="mb-5 flex flex-wrap gap-2">
             @for (category of categories; track category.id) {
-            <a [routerLink]="['/', currentLang]" [queryParams]="{ category: category.id }"
+            <a [routerLink]="['/', currentLang, 'category', category.slug]"
               class="text-xs font-mono uppercase tracking-wider py-1.5 px-4 inline-block rounded hover:opacity-80 transition-opacity cursor-pointer"
               style="background-color: var(--accent-blue); color: #ffffff !important; text-decoration: none !important;"
               [title]="'Ver todos los posts de ' + category.name">
@@ -101,7 +101,7 @@
         <div class="article-column pt-10 lg:pt-12">
           <!-- Content -->
           <div class="prose prose-lg xl:prose-xl max-w-none" style="color: var(--text-primary);"
-            [innerHTML]="safeContent()"></div>
+            [innerHTML]="safeContent()" [appReadDepth]="post()!.slug"></div>
 
           <!-- Social Share -->
           <app-social-share [url]="shareUrl" [title]="displayTitle()"

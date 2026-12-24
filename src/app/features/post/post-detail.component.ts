@@ -1,5 +1,7 @@
-import { Component, OnInit, inject, signal, computed, effect } from '@angular/core';
-
+import { Component, inject, signal, computed, effect } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@jsverse/transloco';
+import { Observable, catchError, combineLatest, distinctUntilChanged, map, of, switchMap, take, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -13,16 +15,19 @@ import { GiscusCommentsComponent } from '../../shared/components/giscus-comments
 import { ArticleShareRailComponent } from '../../shared/components/article-share-rail/article-share-rail.component';
 import { MetaTagsService } from '../../core/services/meta-tags.service';
 import { SchemaService } from '../../core/services/schema.service';
+import { SeoService } from '../../core/seo/seo.service';
+import { SeoLang } from '../../core/seo/site-url';
+import { ReadDepthDirective } from '../../shared/directives/read-depth.directive';
 import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-post-detail',
   standalone: true,
-  imports: [RouterLink, RelatedPostsComponent, SkeletonLoaderComponent, SocialShareComponent, GiscusCommentsComponent, ArticleShareRailComponent],
+  imports: [RouterLink, RelatedPostsComponent, SkeletonLoaderComponent, SocialShareComponent, GiscusCommentsComponent, ArticleShareRailComponent, ReadDepthDirective],
   templateUrl: './post-detail.component.html',
   styleUrls: ['./post-detail.component.scss']
 })
-export class PostDetailComponent implements OnInit {
+export class PostDetailComponent {
   private route = inject(ActivatedRoute);
   private wpApi = inject(WordpressApiService);
   private metaTagsService = inject(MetaTagsService);
@@ -30,6 +35,12 @@ export class PostDetailComponent implements OnInit {
   private http = inject(HttpClient);
   private sanitizer = inject(DomSanitizer);
   private languageService = inject(LanguageService);
+  private transloco = inject(TranslocoService);
+  private seo = inject(SeoService);
+
+  /** Idiomas publicados de este artículo, para hreflang. */
+  private languages = signal<SeoLang[]>(['es']);
+  private slug = signal('');
 
   get currentLang() {
     return this.languageService.currentLang();
@@ -42,68 +53,77 @@ export class PostDetailComponent implements OnInit {
   error = signal<string | null>(null);
   mostRead = signal<WpPost[]>([]);
 
-  ngOnInit(): void {
-    this.route.params.subscribe(params => {
-      const slug = params['slug'];
-      if (slug) {
-        this.loadPost(slug);
-      }
-    });
+  constructor() {
+    combineLatest([
+      this.route.params.pipe(map(params => params['slug'] as string), distinctUntilChanged()),
+      toObservable(this.languageService.currentLang)
+    ]).pipe(
+      switchMap(([slug, lang]) => this.load(slug, lang)),
+      takeUntilDestroyed()
+    ).subscribe();
+
+    effect(() => this.updateMeta());
   }
 
-  private loadPost(slug: string): void {
+  private load(slug: string, lang: SeoLang): Observable<unknown> {
+    this.slug.set(slug);
     this.loading.set(true);
     this.error.set(null);
     this.isTranslated.set(false);
     this.translatedContent.set(null);
 
-    const currentLang = this.languageService.currentLang();
+    // Al cambiar solo de idioma el artículo ya está cargado y su vista, contada.
+    const loaded = this.post();
+    const post$: Observable<WpPost | undefined> = loaded?.slug === slug
+      ? of(loaded)
+      : this.wpApi.getPostBySlug(slug).pipe(tap(post => this.onPostLoaded(post)));
 
-    // First, always fetch the original post for metadata
-    this.wpApi.getPostBySlug(slug).subscribe({
-      next: (post) => {
-        this.post.set(post);
-        this.loadMostRead(post.id);
-
-        // Increment view count
-        this.incrementViewCount(post.id);
-
-        // If language is English, fetch translation
-        if (currentLang === 'en') {
-          this.loadTranslation(slug, post);
-        } else {
-          // Spanish (original) - no translation needed
-          this.loading.set(false);
-          this.updateMetaTags(post);
-        }
-      },
-      error: (err) => {
+    return post$.pipe(
+      switchMap(post => (post && lang === 'en' ? this.loadTranslation(slug) : of(null))),
+      tap(() => {
+        if (this.post()) this.loading.set(false);
+        else this.showError('post.notFound');
+      }),
+      catchError(err => {
         console.error('Error loading post:', err);
-        this.error.set('No se pudo cargar el artículo');
-        this.loading.set(false);
+        this.showError('post.loadError');
+        return of(null);
+      })
+    );
+  }
+
+  private showError(key: string): void {
+    this.transloco.selectTranslate(key).pipe(take(1)).subscribe(message => {
+      this.error.set(message);
+      this.loading.set(false);
+    });
+  }
+
+  private onPostLoaded(post: WpPost | undefined): void {
+    this.post.set(post ?? null);
+    this.languages.set(['es']);
+    if (!post) return;
+
+    this.loadMostRead(post.id);
+    this.incrementViewCount(post.id);
+    this.wpApi.getTranslationStatus(post.id).pipe(catchError(() => of(null))).subscribe(status => {
+      if (status?.available_languages.includes('en') && this.post()?.id === post.id) {
+        this.languages.set(['es', 'en']);
       }
     });
   }
 
-  private loadTranslation(slug: string, originalPost: WpPost): void {
-    this.wpApi.getTranslatedPostBySlug(slug, 'en').subscribe({
-      next: (translated) => {
+  private loadTranslation(slug: string): Observable<TranslatedPost | null> {
+    return this.wpApi.getTranslatedPostBySlug(slug, 'en').pipe(
+      tap(translated => {
         this.translatedContent.set(translated);
         this.isTranslated.set(true);
-        this.loading.set(false);
-        console.log('✅ Translation loaded:', translated.title);
-        this.updateMetaTagsTranslated(originalPost, translated);
-      },
-      error: (err) => {
-        console.warn('⚠️ Translation not available, showing original:', err);
-        // Fallback to original content
-        this.isTranslated.set(false);
-        this.loading.set(false);
-        this.updateMetaTags(originalPost);
-      }
-    });
+        this.languages.set(['es', 'en']);
+      }),
+      // Sin traducción se muestra el original.
+      catchError(() => of(null))
+    );
   }
-
 
   private loadMostRead(currentPostId: number): void {
     this.wpApi.getMostReadPosts(5).subscribe({
@@ -121,151 +141,64 @@ export class PostDetailComponent implements OnInit {
     const url = `${environment.wordpressApiUrl.replace('/wp/v2', '')}/hackeruna/v1/view/${postId}`;
 
     this.http.post(url, {}).subscribe({
-      next: (response: any) => {
-        console.log('✅ Vista contada:', response);
-      },
       error: (err) => {
         console.error('❌ Error al contar vista:', err);
       }
     });
   }
 
-  private updateMetaTags(post: WpPost): void {
-    const featuredImage = post._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
-      'https://backend.hackeruna.com/wp-content/themes/magazinebook/img/default-bg-img.png';
+  private updateMeta(): void {
+    const page = this.seo.page();
+    if (!page || this.loading()) return;
 
-    const excerpt = this.stripHtml(post.excerpt?.rendered || '');
-    const categories = post._embedded?.['wp:term']?.[0] || [];
-    const tags = categories.map(cat => cat.name);
+    const { lang } = page;
+    const post = this.post();
+    const path = `/post/${this.slug()}`;
+    if (!post) {
+      const title = this.error() ?? '';
+      this.metaTagsService.updateMetaTags({
+        title: `${title} | Hackeruna`, description: title, lang, path, noindex: true
+      });
+      return;
+    }
+
+    const translated = this.translatedContent();
+    const media = post._embedded?.['wp:featuredmedia']?.[0];
+    const title = this.stripHtml(translated?.title ?? post.title.rendered);
+    const description = this.stripHtml(translated?.excerpt ?? post.excerpt?.rendered ?? '').trim();
     const authorName = post._embedded?.author?.[0]?.name || 'Juan Urquiza';
-    const postUrl = `https://hackeruna.com/post/${post.slug}`;
+    // Sin traducción, la página en inglés muestra el texto original.
+    const contentLang: SeoLang = translated ? 'en' : 'es';
 
-    // Meta Tags (Open Graph, Twitter)
     this.metaTagsService.updateMetaTags({
-      title: `${this.stripHtml(post.title.rendered)} | Hackeruna`,
-      description: excerpt,
-      image: featuredImage,
-      url: postUrl,
+      title: `${title} | Hackeruna`,
+      description,
+      lang,
+      path,
+      canonicalLang: contentLang,
+      languages: this.languages(),
+      image: this.featuredImage,
+      imageWidth: media?.media_details?.width,
+      imageHeight: media?.media_details?.height,
       type: 'article',
       author: authorName,
       publishedTime: post.date,
       modifiedTime: post.modified,
-      tags: tags
+      tags: this.categories.map(category => category.name)
     });
 
-    // AEO: JSON-LD Schema para motores de búsqueda de IA
-    this.schemaService.addMultipleSchemas([
-      // 1. BlogPosting Schema
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: this.stripHtml(post.title.rendered),
-        description: excerpt,
-        image: featuredImage,
-        datePublished: post.date,
-        dateModified: post.modified,
-        author: {
-          '@type': 'Person',
-          name: authorName,
-          url: 'https://hackeruna.com/about',
-          sameAs: [
-            'https://www.linkedin.com/in/juanitourquiza',
-            'https://github.com/juanitourquiza',
-            'https://juanitourquiza.github.io'
-          ]
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'Hackeruna',
-          url: 'https://hackeruna.com',
-          logo: {
-            '@type': 'ImageObject',
-            url: 'https://hackeruna.com/assets/hackeruna.png'
-          }
-        },
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': postUrl
-        },
-        keywords: tags.join(', '),
-        articleBody: this.stripHtml(post.content?.rendered || ''),
-        inLanguage: 'es-ES',
-        wordCount: this.stripHtml(post.content?.rendered || '').split(/\s+/).length
-      },
-      // 2. Breadcrumb Schema
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Inicio',
-            item: 'https://hackeruna.com'
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: this.stripHtml(post.title.rendered),
-            item: postUrl
-          }
-        ]
-      }
-    ]);
-  }
-
-  private updateMetaTagsTranslated(post: WpPost, translated: TranslatedPost): void {
-    const featuredImage = post._embedded?.['wp:featuredmedia']?.[0]?.source_url ||
-      'https://backend.hackeruna.com/wp-content/themes/magazinebook/img/default-bg-img.png';
-
-    const excerpt = this.stripHtml(translated.excerpt || '');
-    const categories = post._embedded?.['wp:term']?.[0] || [];
-    const tags = categories.map(cat => cat.name);
-    const authorName = post._embedded?.author?.[0]?.name || 'Juan Urquiza';
-    const postUrl = `https://hackeruna.com/en/post/${post.slug}`;
-
-    this.metaTagsService.updateMetaTags({
-      title: `${translated.title} | Hackeruna`,
-      description: excerpt,
-      image: featuredImage,
-      url: postUrl,
-      type: 'article',
-      author: authorName,
-      publishedTime: post.date,
-      modifiedTime: post.modified,
-      tags: tags
+    this.schemaService.addArticleSchemas({
+      lang: contentLang,
+      path,
+      title,
+      description,
+      body: this.stripHtml(translated?.content ?? post.content?.rendered ?? ''),
+      image: this.featuredImage,
+      authorName,
+      datePublished: post.date,
+      dateModified: post.modified,
+      categories: this.categories
     });
-
-    // AEO: JSON-LD Schema for English content
-    this.schemaService.addMultipleSchemas([
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: translated.title,
-        description: excerpt,
-        image: featuredImage,
-        datePublished: post.date,
-        dateModified: post.modified,
-        author: {
-          '@type': 'Person',
-          name: authorName,
-          url: 'https://hackeruna.com/en/about'
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'Hackeruna',
-          url: 'https://hackeruna.com'
-        },
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': postUrl
-        },
-        keywords: tags.join(', '),
-        articleBody: this.stripHtml(translated.content || ''),
-        inLanguage: 'en-US',
-        wordCount: this.stripHtml(translated.content || '').split(/\s+/).length
-      }
-    ]);
   }
 
   stripHtml(html: string): string {

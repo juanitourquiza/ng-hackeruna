@@ -82,7 +82,7 @@
           @if (project.github || project.link) {
           <div class="flex gap-4 mt-auto pt-4" style="border-top: 1px solid var(--border-color);">
             @if (project.github) {
-            <a [href]="project.github" target="_blank" rel="noopener noreferrer"
+            <a [href]="project.github" (click)="analytics.trackProjectClick(project.title, 'code', 'portfolio')" target="_blank" rel="noopener noreferrer"
               class="inline-flex items-center gap-1 text-sm font-medium hover:underline"
               style="color: var(--accent-blue);">
               <span class="material-symbols-outlined text-base">code</span>
@@ -90,7 +90,7 @@
             </a>
             }
             @if (project.link) {
-            <a [href]="project.link" target="_blank" rel="noopener noreferrer"
+            <a [href]="project.link" (click)="analytics.trackProjectClick(project.title, 'demo', 'portfolio')" target="_blank" rel="noopener noreferrer"
               class="inline-flex items-center gap-1 text-sm font-medium hover:underline"
               style="color: var(--accent-blue);">
               <span class="material-symbols-outlined text-base">open_in_new</span>
