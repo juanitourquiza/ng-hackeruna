@@ -46,7 +46,7 @@ import { SchemaService } from '../../core/services/schema.service';
         <ul class="c8 etiquetas">@for (tech of technologies; track tech) { <li>{{ tech }}</li> }</ul>
       </div></section>
       <section class="cian portal"><div class="w sec"><div class="g12 fin">
-        <div class="c8 pila"><p class="sello">{{ t('label.book') }}</p><h2 class="t1" lang="es">{{ t('book.title') }}</h2></div>
+        <div class="c8 pila"><p class="sello">{{ t('label.book') }}</p><h2 class="t1">{{ t('book.title') }}</h2></div>
         <div class="c4"><a class="bt" [routerLink]="['/', lang(), 'book']">{{ t('about.bookCta') }}</a></div>
       </div></div></section>
     </ng-container>

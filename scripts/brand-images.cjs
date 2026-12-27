@@ -30,13 +30,16 @@ const foot = `<div style="display:flex;align-items:center;gap:16px">${KEY('46px'
 const services = (title, text) => `<div style="width:100%;height:100%;padding:64px;display:flex;flex-direction:column;justify-content:space-between">
 <p class="t" style="font-size:148px;word-spacing:.06em">${title}</p><div style="display:flex;justify-content:space-between;align-items:end"><p style="font-size:34px;font-weight:600">${text}</p>${foot}</div></div>`;
 
+const book = (first, second) => `<div style="width:420px;height:560px;background:#0A1216;color:#EAF1F2;padding:36px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:14px 14px 0 rgba(10,18,22,.22)">
+<p class="t" style="font-size:70px">${first} <span style="color:#3AD0EF">${second}</span></p><div style="display:flex;justify-content:space-between;align-items:end"><p style="font-weight:700;font-size:26px">Juan Urquiza</p>${KEY('80px', '#3AD0EF')}</div></div>`;
+
 /** 1200×630. Lo importante queda en el cuadrado central: WhatsApp a veces recorta la miniatura. */
 const SHARE = {
   'hackeruna': `<div style="display:flex;flex-direction:column;align-items:center;gap:44px">${KEY('270px')}<span class="marca" style="font-size:78px">HACKERUNA</span></div>`,
   'juan-urquiza': `<div style="display:flex;width:100%;height:100%"><div style="flex:1;padding:64px 40px 64px 64px;display:flex;flex-direction:column;justify-content:space-between"><p class="t" style="font-size:128px">Juan<br>Urquiza</p>${foot}</div>
 <img src="${data('src/assets/juan-urquiza.jpg', 'image/jpeg')}" style="width:630px;height:630px;object-fit:cover"></div>`,
-  'libro': `<div style="width:420px;height:560px;background:#0A1216;color:#EAF1F2;padding:36px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:14px 14px 0 rgba(10,18,22,.22)">
-<p class="t" style="font-size:70px">Programar con IA, <span style="color:#3AD0EF">Programar para la IA</span></p><div style="display:flex;justify-content:space-between;align-items:end"><p style="font-weight:700;font-size:26px">Juan Urquiza</p>${KEY('80px', '#3AD0EF')}</div></div>`,
+  'libro': book('Programar con IA,', 'Programar para la IA'),
+  'book': book('Build with AI,', 'Build for AI'),
   'servicios': services('IA, MCP y desarrollo web', 'Trabaja con Juan Urquiza'),
   'services': services('AI, MCP and web development', 'Work with Juan Urquiza')
 };

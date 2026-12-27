@@ -9,8 +9,8 @@ import { SchemaService } from '../../core/services/schema.service';
 
 /** Cada idioma de la web abre su propia edición y ofrece la otra. */
 const EDITIONS = {
-  es: 'https://leanpub.com/programar-con-ia',
-  en: 'https://leanpub.com/build-with-ai'
+  es: { url: 'https://leanpub.com/programar-con-ia', title: ['Programar con IA,', 'Programar para la IA'] },
+  en: { url: 'https://leanpub.com/build-with-ai', title: ['Build with AI,', 'Build for AI'] }
 };
 
 @Component({
@@ -27,14 +27,14 @@ const EDITIONS = {
       <section class="cian"><div class="w entrada-cian"><div class="g12 medio">
         <div class="c7 pila">
           <p class="sello">{{ t('label.book') }}</p>
-          <h1 class="t0" lang="es">{{ t('book.title') }}</h1>
+          <h1 class="t0">{{ t('book.title') }}</h1>
           <p class="dek">{{ t('book.dek') }}</p>
-          <a class="bt" [href]="editions[lang()]" target="_blank" rel="noopener" (click)="analytics.trackBookClick('book')">{{ t('book.buy') }}</a>
-          <a class="otra" [href]="editions[otherLang()]" [attr.hreflang]="otherLang()" target="_blank" rel="noopener" (click)="analytics.trackBookClick('book_other_language')">{{ t('book.otherEdition') }}</a>
+          <a class="bt" [href]="editions[lang()].url" target="_blank" rel="noopener" (click)="analytics.trackBookClick('book')">{{ t('book.buy') }}</a>
+          <a class="otra" [href]="editions[otherLang()].url" [attr.hreflang]="otherLang()" target="_blank" rel="noopener" (click)="analytics.trackBookClick('book_other_language')">{{ t('book.otherEdition') }}</a>
         </div>
         <div class="c5">
           <div class="libro" role="img" [attr.aria-label]="t('book.cover')">
-            <p class="t1">Programar con IA, <span>Programar para la IA</span></p>
+            <p class="t1">{{ editions[lang()].title[0] }} <span>{{ editions[lang()].title[1] }}</span></p>
             <div class="firma">Juan Urquiza <svg width="54" height="84" viewBox="0 0 100 160" aria-hidden="true"><path d="M50 5a40 40 0 0 1 20 74.6L84 155H16l14-75.4A40 40 0 0 1 50 5z" fill="#3AD0EF" /></svg></div>
           </div>
         </div>
@@ -66,11 +66,11 @@ export class BookComponent {
         {
           '@context': 'https://schema.org',
           '@type': 'Book',
-          name: 'Programar con IA, Programar para la IA',
+          name: EDITIONS[page.lang].title.join(' '),
           author: { '@id': `${SITE_URL}/#person` },
-          inLanguage: 'es',
+          inLanguage: page.lang,
           url: pageUrl(page.lang, '/book'),
-          sameAs: EDITIONS.es,
+          sameAs: EDITIONS[page.lang].url,
           about: ['Inteligencia Artificial', 'Model Context Protocol', 'Desarrollo de Software']
         },
         schema.pageBreadcrumbs(page.lang, [{ es: 'Libro', en: 'Book', path: '/book' }])
