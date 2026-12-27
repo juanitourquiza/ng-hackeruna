@@ -50,7 +50,7 @@
     },
     "book": {
       "title": "Programar con IA, Programar para la IA | Book by Juan Urquiza",
-      "description": "A guide, in Spanish, to building a complete AI application from scratch: an MCP server that connects real data to Claude, ChatGPT or Gemini."
+      "description": "A guide, in English and Spanish, to building a complete AI application from scratch: an MCP server that connects real data to Claude, ChatGPT or Gemini."
     }
   },
   "nav": {
@@ -296,8 +296,9 @@
   },
   "book": {
     "title": "Programar con IA, Programar para la IA",
-    "dek": "A guide, written in Spanish, to building a complete AI application from scratch: an MCP server that connects real data to Claude, ChatGPT or Gemini.",
-    "buy": "Buy on Leanpub",
+    "dek": "A guide, in English and Spanish, to building a complete AI application from scratch: an MCP server that connects real data to Claude, ChatGPT or Gemini.",
+    "buy": "Read free or pay what you want",
+    "otherEdition": "Also in Spanish: Programar con IA, Programar para la IA",
     "cover": "Book cover",
     "buildTitle": "What you will build",
     "build": [
