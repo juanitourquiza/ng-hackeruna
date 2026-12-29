@@ -18,7 +18,7 @@ export interface RouteSeo {
 /** Páginas con imagen propia al compartirlas; el resto usa la de la marca. */
 const SHARE: Record<string, Record<SeoLang, string>> = {
   about: { es: 'juan-urquiza', en: 'juan-urquiza' },
-  book: { es: 'libro', en: 'libro' },
+  book: { es: 'libro', en: 'book' },
   services: { es: 'servicios', en: 'services' }
 };
 

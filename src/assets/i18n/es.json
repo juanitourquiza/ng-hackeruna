@@ -293,7 +293,8 @@
   "book": {
     "title": "Programar con IA, Programar para la IA",
     "dek": "Una guía para construir desde cero una aplicación completa con IA: un servidor MCP que conecta datos reales a Claude, ChatGPT o Gemini.",
-    "buy": "Comprar en Leanpub",
+    "buy": "Leer gratis o pagar lo que quieras",
+    "otherEdition": "También en inglés: Build with AI, Build for AI",
     "cover": "Portada del libro",
     "buildTitle": "Lo que vas a construir",
     "build": [

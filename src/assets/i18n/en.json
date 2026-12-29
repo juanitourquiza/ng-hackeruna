@@ -18,7 +18,7 @@
     },
     "about": {
       "title": "About — Juan Urquiza | Hackeruna",
-      "description": "Juan Urquiza: Full-Stack and AI-Native Software Engineer with 15+ years of experience. Founder of hackeruna.com, creator of Pulsai and author of \"Programar con IA\"."
+      "description": "Juan Urquiza: Full-Stack and AI-Native Software Engineer with 15+ years of experience. Founder of hackeruna.com, creator of Pulsai and author of \"Build with AI\"."
     },
     "contact": {
       "title": "Contact — Juan Urquiza | Hackeruna",
@@ -49,8 +49,8 @@
       "description": "MCP servers, AI integration, web platforms, security and blockchain. Work with Juan Urquiza, a software engineer in Quito, Ecuador."
     },
     "book": {
-      "title": "Programar con IA, Programar para la IA | Book by Juan Urquiza",
-      "description": "A guide, in Spanish, to building a complete AI application from scratch: an MCP server that connects real data to Claude, ChatGPT or Gemini."
+      "title": "Build with AI, Build for AI | Book by Juan Urquiza",
+      "description": "A guide, in English and Spanish, to building a complete AI application from scratch: an MCP server that connects real data to Claude, ChatGPT or Gemini."
     }
   },
   "nav": {
@@ -111,7 +111,7 @@
     "allTopics": "All topics",
     "older": "Older articles",
     "author": "Author",
-    "authorDek": "Full-stack software engineer with more than 15 years of experience. Founder of Hackeruna, creator of Pulsai and author of \"Programar con IA, Programar para la IA\".",
+    "authorDek": "Full-stack software engineer with more than 15 years of experience. Founder of Hackeruna, creator of Pulsai and author of \"Build with AI, Build for AI\".",
     "authorCta": "See their career",
     "ctaTitle": "Does your web platform need expert hands?",
     "ctaText": "Angular, Laravel, Symfony and .NET, from architecture to deployment."
@@ -295,9 +295,10 @@
     "bookCta": "About the book"
   },
   "book": {
-    "title": "Programar con IA, Programar para la IA",
-    "dek": "A guide, written in Spanish, to building a complete AI application from scratch: an MCP server that connects real data to Claude, ChatGPT or Gemini.",
-    "buy": "Buy on Leanpub",
+    "title": "Build with AI, Build for AI",
+    "dek": "A guide, in English and Spanish, to building a complete AI application from scratch: an MCP server that connects real data to Claude, ChatGPT or Gemini.",
+    "buy": "Read free or pay what you want",
+    "otherEdition": "Also in Spanish: Programar con IA, Programar para la IA",
     "cover": "Book cover",
     "buildTitle": "What you will build",
     "build": [
